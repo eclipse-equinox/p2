@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2008, 2015 IBM Corporation and others.
+ * Copyright (c) 2008, 2026 IBM Corporation and others.
  *
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
@@ -168,13 +168,22 @@ public abstract class AbstractRepositoryManager<T> implements IRepositoryManager
 	}
 
 	private boolean addRepository(RepositoryInfo<T> info, boolean signalAdd) {
+		return addRepository(info, signalAdd, false);
+	}
+
+	/**
+	 * @param matchEquivalent whether a known repository at an equivalent but
+	 *                        differently spelled location also counts as known;
+	 *                        checked under the same lock as the insertion
+	 */
+	private boolean addRepository(RepositoryInfo<T> info, boolean signalAdd, boolean matchEquivalent) {
 
 		boolean added = true;
 		synchronized (repositoryLock) {
 			if (repositories == null) {
 				restoreRepositories();
 			}
-			if (contains(info.location)) {
+			if (matchEquivalent ? isKnown(info.location) : contains(info.location)) {
 				return false;
 			}
 			added = repositories.put(getKey(info.location), info) == null;
@@ -906,6 +915,93 @@ public abstract class AbstractRepositoryManager<T> implements IRepositoryManager
 		return true;
 	}
 
+	/**
+	 * Returns whether a repository equivalent to the given location is already
+	 * known, also matching differently encoded URIs (encoding, host case,
+	 * trailing slashes). Used only for discovered references, so that
+	 * {@link #contains(URI)} keeps its exact matching for all other callers.
+	 */
+	private boolean isKnown(URI location) {
+		synchronized (repositoryLock) {
+			// contains() also makes sure the repositories were restored from preferences
+			if (contains(location)) {
+				return true;
+			}
+			String canonical = canonicalize(location);
+			for (RepositoryInfo<T> known : repositories.values()) {
+				// sameURI() compares decoded forms, so use it only for local file case variants
+				if (canonical.equals(canonicalize(known.location))
+						|| (URIUtil.isFileURI(location) && URIUtil.sameURI(location, known.location))) {
+					return true;
+				}
+			}
+			return false;
+		}
+	}
+
+	private static String canonicalize(URI location) {
+		URI normalized = location.normalize();
+		if (normalized.isOpaque()) {
+			return normalized.toString();
+		}
+		StringBuilder result = new StringBuilder();
+		if (normalized.getScheme() != null) {
+			result.append(normalized.getScheme().toLowerCase(Locale.ROOT)).append(':');
+		}
+		if (normalized.getRawAuthority() != null) {
+			result.append("//"); //$NON-NLS-1$
+			String host = normalized.getHost();
+			if (host != null && !host.startsWith("[")) { //$NON-NLS-1$
+				if (normalized.getRawUserInfo() != null) {
+					result.append(decodeUnreserved(normalized.getRawUserInfo())).append('@');
+				}
+				result.append(host.toLowerCase(Locale.ROOT));
+				if (normalized.getPort() != -1) {
+					result.append(':').append(normalized.getPort());
+				}
+			} else {
+				result.append(decodeUnreserved(normalized.getRawAuthority()));
+			}
+		}
+		String path = decodeUnreserved(normalized.getRawPath() == null ? "" : normalized.getRawPath()); //$NON-NLS-1$
+		while (path.endsWith("/")) { //$NON-NLS-1$
+			path = path.substring(0, path.length() - 1);
+		}
+		result.append(path);
+		if (normalized.getRawQuery() != null) {
+			result.append('?').append(decodeUnreserved(normalized.getRawQuery()));
+		}
+		if (normalized.getRawFragment() != null) {
+			result.append('#').append(decodeUnreserved(normalized.getRawFragment()));
+		}
+		return result.toString();
+	}
+
+	/**
+	 * Decodes only percent-encoded unreserved characters (RFC 3986), e.g. %7E to ~,
+	 * so reserved characters such as %2F keep their meaning.
+	 */
+	private static String decodeUnreserved(String raw) {
+		StringBuilder result = new StringBuilder(raw.length());
+		for (int i = 0; i < raw.length(); i++) {
+			char c = raw.charAt(i);
+			if (c == '%' && i + 2 < raw.length()) {
+				int value = Integer.parseInt(raw.substring(i + 1, i + 3), 16);
+				char decoded = (char) value;
+				if ((decoded >= 'a' && decoded <= 'z') || (decoded >= 'A' && decoded <= 'Z')
+						|| (decoded >= '0' && decoded <= '9') || "-._~".indexOf(decoded) >= 0) { //$NON-NLS-1$
+					result.append(decoded);
+				} else {
+					result.append('%').append(raw.substring(i + 1, i + 3).toUpperCase(Locale.ROOT));
+				}
+				i += 2;
+			} else {
+				result.append(c);
+			}
+		}
+		return result.toString();
+	}
+
 	@Override
 	public void notify(EventObject o) {
 		if (o instanceof RepositoryEvent event) {
@@ -915,7 +1011,7 @@ public abstract class AbstractRepositoryManager<T> implements IRepositoryManager
 				info.isEnabled = event.isRepositoryEnabled();
 				info.nickname = event.getRepositoryNickname();
 				info.isSystem = event.isSystem();
-				addRepository(info, true);
+				addRepository(info, true, true);
 			}
 		}
 	}

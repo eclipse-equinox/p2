@@ -602,4 +602,52 @@ public class MetadataRepositoryManagerTest extends AbstractProvisioningTest {
 		}
 		return false;
 	}
+
+	public void testDiscoveryDoesNotOverrideDisabled_1097() throws URISyntaxException {
+		URI location = new URI("http://example.org/p2/repo%7Eone/");
+		manager.addRepository(location);
+		manager.setEnabled(location, false);
+		int disabledCount = manager.getKnownRepositories(IRepositoryManager.REPOSITORIES_DISABLED).length;
+		int allCount = manager.getKnownRepositories(IRepositoryManager.REPOSITORIES_ALL).length;
+		try {
+			// exact match, no trailing slash, several trailing slashes, different encoding
+			for (String variant : new String[] { "http://example.org/p2/repo%7Eone/",
+					"http://example.org/p2/repo%7Eone", "http://example.org/p2/repo%7Eone//",
+					"http://example.org/p2/repo~one/", "http://EXAMPLE.org/p2/repo~one/" }) {
+				((AbstractRepositoryManager<?>) manager).notify(RepositoryEvent.newDiscoveryEvent(new URI(variant),
+						null, IRepository.TYPE_METADATA, true, false));
+				assertFalse(variant, manager.isEnabled(location));
+				assertEquals(variant, disabledCount,
+						manager.getKnownRepositories(IRepositoryManager.REPOSITORIES_DISABLED).length);
+				assertEquals(variant, allCount,
+						manager.getKnownRepositories(IRepositoryManager.REPOSITORIES_ALL).length);
+			}
+		} finally {
+			manager.removeRepository(location);
+		}
+	}
+
+	public void testDiscoveryOfDistinctLocationIsAdded_1097() throws URISyntaxException {
+		// reserved encodings and query values identify a different repository
+		URI encodedSlash = new URI("https://example.org/p2/a%2Fb");
+		URI querySlash = new URI("https://example.org/p2/repo?path=//");
+		URI plainSlash = new URI("https://example.org/p2/a/b");
+		URI queryEmpty = new URI("https://example.org/p2/repo?path=");
+		AbstractRepositoryManager<?> repoManager = (AbstractRepositoryManager<?>) manager;
+		manager.addRepository(encodedSlash);
+		manager.addRepository(querySlash);
+		try {
+			repoManager.notify(
+					RepositoryEvent.newDiscoveryEvent(plainSlash, null, IRepository.TYPE_METADATA, true, false));
+			repoManager.notify(
+					RepositoryEvent.newDiscoveryEvent(queryEmpty, null, IRepository.TYPE_METADATA, true, false));
+			assertTrue(manager.contains(plainSlash));
+			assertTrue(manager.contains(queryEmpty));
+		} finally {
+			manager.removeRepository(encodedSlash);
+			manager.removeRepository(querySlash);
+			manager.removeRepository(plainSlash);
+			manager.removeRepository(queryEmpty);
+		}
+	}
 }
