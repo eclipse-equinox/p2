@@ -9,7 +9,7 @@ Require-Bundle: org.eclipse.equinox.p2.ecf.filetransfer;bundle-version="[1.0.0,2
  org.eclipse.equinox.p2.repository;bundle-version="[2.5.200,3)",
  org.eclipse.equinox.common;bundle-version="[3.15.100,4)",
  org.eclipse.core.jobs;bundle-version="3.5.100"
-Service-Component: OSGI-INF/ecfTransport.xml
+Service-Component: OSGI-INF/org.eclipse.equinox.p2.transport.ecf.xml
 Bundle-Activator: org.eclipse.equinox.internal.p2.transport.ecf.Activator
 Bundle-ActivationPolicy: lazy
 Export-Package: org.eclipse.equinox.internal.p2.transport.ecf;x-friends:="org.eclipse.equinox.p2.discovery.compatibility,org.eclipse.equinox.p2.installer"
