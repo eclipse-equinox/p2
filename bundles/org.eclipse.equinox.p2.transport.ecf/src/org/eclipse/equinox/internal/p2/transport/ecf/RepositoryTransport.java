@@ -304,14 +304,21 @@ public class RepositoryTransport extends Transport {
 		throw new AuthenticationFailedException();
 	}
 
+	/**
+	 * Decides whether a failed download is worth retrying. The whole cause chain
+	 * is inspected because transports wrap the low level network error, e.g. the
+	 * JDK HTTP client reports a connection closed while reading the response body
+	 * as <code>IOException("closed")</code> caused by an {@link EOFException}.
+	 */
 	private static boolean isForgiveableException(Throwable t) {
-		if (t instanceof SocketTimeoutException) {
-			return true;
-		} else if (t instanceof SocketException) {
-			return true;
-		} else if (t instanceof IncomingFileTransferException
-				&& ((IncomingFileTransferException) t).getErrorCode() == 503) {
-			return true;
+		for (; t != null; t = t.getCause()) {
+			if (t instanceof SocketTimeoutException || t instanceof SocketException || t instanceof EOFException) {
+				return true;
+			}
+			if (t instanceof IncomingFileTransferException
+					&& ((IncomingFileTransferException) t).getErrorCode() == 503) {
+				return true;
+			}
 		}
 		return false;
 	}
