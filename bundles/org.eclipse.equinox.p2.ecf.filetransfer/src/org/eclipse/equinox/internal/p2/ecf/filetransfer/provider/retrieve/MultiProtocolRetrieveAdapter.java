@@ -47,6 +47,7 @@ public class MultiProtocolRetrieveAdapter implements IRetrieveFileTransfer {
 	 * 
 	 * @see org.eclipse.equinox.internal.p2.ecf.filetransfer.IRetrieveFileTransferContainerAdapter#getRetrieveNamespace()
 	 */
+	@Override
 	public Namespace getRetrieveNamespace() {
 		return IDFactory.getDefault().getNamespaceByName(FileTransferNamespace.PROTOCOL);
 	}
@@ -56,6 +57,7 @@ public class MultiProtocolRetrieveAdapter implements IRetrieveFileTransfer {
 	 * 
 	 * @see org.eclipse.equinox.internal.p2.ecf.filetransfer.IRetrieveFileTransferContainerAdapter#setConnectContextForAuthentication(org.eclipse.equinox.internal.p2.ecf.filetransfer.core.security.IConnectContext)
 	 */
+	@Override
 	public void setConnectContextForAuthentication(IConnectContext connectContext) {
 		this.connectContext = connectContext;
 	}
@@ -65,6 +67,7 @@ public class MultiProtocolRetrieveAdapter implements IRetrieveFileTransfer {
 	 * 
 	 * @see org.eclipse.equinox.internal.p2.ecf.filetransfer.IRetrieveFileTransferContainerAdapter#setProxy(org.eclipse.equinox.internal.p2.ecf.filetransfer.core.util.Proxy)
 	 */
+	@Override
 	public void setProxy(Proxy proxy) {
 		this.proxy = proxy;
 	}
@@ -75,7 +78,8 @@ public class MultiProtocolRetrieveAdapter implements IRetrieveFileTransfer {
 	 * @see org.eclipse.equinox.internal.p2.ecf.filetransfer.IRetrieveFileTransferContainerAdapter#sendRetrieveRequest(org.eclipse.equinox.internal.p2.ecf.filetransfer.identity.IFileID,
 	 *      org.eclipse.equinox.internal.p2.ecf.filetransfer.IFileTransferListener, java.util.Map)
 	 */
-	public void sendRetrieveRequest(IFileID remoteFileID, IFileTransferListener transferListener, Map options) throws IncomingFileTransferException {
+	@Override
+	public void sendRetrieveRequest(IFileID remoteFileID, IFileTransferListener transferListener, Map<?, ?> options) throws IncomingFileTransferException {
 
 		Assert.isNotNull(remoteFileID);
 		Assert.isNotNull(transferListener);
@@ -116,7 +120,8 @@ public class MultiProtocolRetrieveAdapter implements IRetrieveFileTransfer {
 	 *      org.eclipse.equinox.internal.p2.ecf.filetransfer.IFileRangeSpecification,
 	 *      org.eclipse.equinox.internal.p2.ecf.filetransfer.IFileTransferListener, java.util.Map)
 	 */
-	public void sendRetrieveRequest(IFileID remoteFileID, IFileRangeSpecification rangeSpecification, IFileTransferListener transferListener, Map options) throws IncomingFileTransferException {
+	@Override
+	public void sendRetrieveRequest(IFileID remoteFileID, IFileRangeSpecification rangeSpecification, IFileTransferListener transferListener, Map<?, ?> options) throws IncomingFileTransferException {
 		Assert.isNotNull(remoteFileID);
 		Assert.isNotNull(transferListener);
 
@@ -152,13 +157,14 @@ public class MultiProtocolRetrieveAdapter implements IRetrieveFileTransfer {
 	/* (non-Javadoc)
 	 * @see org.eclipse.core.runtime.IAdaptable#getAdapter(java.lang.Class)
 	 */
+	@Override
 	public <T> T getAdapter(Class<T> adapter) {
 		if (adapter == null)
 			return null;
 		final IAdapterManager adapterManager = Activator.getDefault().getAdapterManager();
 		if (adapterManager == null)
 			return null;
-		return (T) adapterManager.loadAdapter(this, adapter.getName());
+		return adapter.cast(adapterManager.loadAdapter(this, adapter.getName()));
 	}
 
 }

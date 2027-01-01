@@ -46,6 +46,7 @@ public abstract class BaseID implements ID {
 	 * 
 	 * @see java.lang.Comparable#compareTo(T)
 	 */
+	@Override
 	public int compareTo(Object o) {
 		Assert.isTrue(o != null && o instanceof BaseID, "incompatible types for compare"); //$NON-NLS-1$
 		return namespace.getCompareToForObject(this, (BaseID) o);
@@ -56,6 +57,7 @@ public abstract class BaseID implements ID {
 	 * 
 	 * @see java.lang.Object#equals(java.lang.Object)
 	 */
+	@Override
 	public boolean equals(Object o) {
 		if (this == o)
 			return true;
@@ -70,6 +72,7 @@ public abstract class BaseID implements ID {
 	 * 
 	 * @see org.eclipse.equinox.internal.p2.ecf.filetransfer.core.identity.ID#getName()
 	 */
+	@Override
 	public String getName() {
 		return namespace.getNameForID(this);
 	}
@@ -79,6 +82,7 @@ public abstract class BaseID implements ID {
 	 * 
 	 * @see org.eclipse.equinox.internal.p2.ecf.filetransfer.core.identity.ID#getNamespace()
 	 */
+	@Override
 	public Namespace getNamespace() {
 		return namespace;
 	}
@@ -88,6 +92,7 @@ public abstract class BaseID implements ID {
 	 * 
 	 * @see java.lang.Object#hashCode()
 	 */
+	@Override
 	public int hashCode() {
 		return namespace.getHashCodeForID(this);
 	}
@@ -97,6 +102,7 @@ public abstract class BaseID implements ID {
 	 * 
 	 * @see org.eclipse.equinox.internal.p2.ecf.filetransfer.core.identity.ID#toExternalForm()
 	 */
+	@Override
 	public String toExternalForm() {
 		return namespace.toExternalForm(this);
 	}
@@ -155,6 +161,7 @@ public abstract class BaseID implements ID {
 	 * @see org.eclipse.core.runtime.IAdaptable#getAdapter(java.lang.Class)
 	 */
 	@SuppressWarnings("unchecked")
+	@Override
 	public Object getAdapter(@SuppressWarnings("rawtypes") Class clazz) {
 		IAdapterManager adapterManager = Activator.getDefault().getAdapterManager();
 		if (adapterManager == null)

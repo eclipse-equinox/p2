@@ -84,6 +84,7 @@ public abstract class Namespace implements Serializable, IAdaptable {
 	 * @param other
 	 *            the Object to test for equality
 	 */
+	@Override
 	public boolean equals(Object other) {
 		if (!(other instanceof Namespace))
 			return false;
@@ -95,6 +96,7 @@ public abstract class Namespace implements Serializable, IAdaptable {
 	 * 
 	 * @return int hashCode for this Namespace. Should be unique.
 	 */
+	@Override
 	public int hashCode() {
 		return hashCode;
 	}
@@ -290,6 +292,7 @@ public abstract class Namespace implements Serializable, IAdaptable {
 	 * @see org.eclipse.core.runtime.IAdaptable#getAdapter(java.lang.Class)
 	 */
 	@SuppressWarnings("unchecked")
+	@Override
 	public Object getAdapter(@SuppressWarnings("rawtypes") Class adapter) {
 		if (adapter.isInstance(this)) {
 			return this;
@@ -318,6 +321,7 @@ public abstract class Namespace implements Serializable, IAdaptable {
 		return null;
 	}
 
+	@Override
 	public String toString() {
 		StringBuilder b = new StringBuilder("Namespace["); //$NON-NLS-1$
 		b.append("name=").append(name).append(";"); //$NON-NLS-1$ //$NON-NLS-2$

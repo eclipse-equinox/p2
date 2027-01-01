@@ -115,7 +115,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 
 	protected long lastModifiedTime = 0L;
 
-	protected Map options = null;
+	protected Map<?, ?> options = null;
 
 	protected boolean paused = false;
 
@@ -132,7 +132,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 	/**
 	 * @since 3.1
 	 */
-	protected Map responseHeaders;
+	protected Map<String, ?> responseHeaders;
 
 	public AbstractRetrieveFileTransfer() {
 		//
@@ -144,7 +144,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 
 	private int getRetryAttempts() {
 		int result = POLLING_RETRY_ATTEMPTS;
-		Map localOptions = getOptions();
+		Map<?, ?> localOptions = getOptions();
 		if (localOptions != null) {
 			// See if the property is present, if so set
 			Object o = localOptions.get("org.eclipse.ecf.provider.filetransfer.retrieve.retryAttempts"); //$NON-NLS-1$
@@ -160,6 +160,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 	}
 
 	private IFileTransferRunnable fileTransferRunnable = new IFileTransferRunnable() {
+		@Override
 		public IStatus performFileTransfer(IProgressMonitor monitor) {
 			transferStartTime = System.currentTimeMillis();
 			final byte[] buf = new byte[buff_length];
@@ -221,7 +222,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 
 	protected int getSocketReadTimeout() {
 		int result = READ_TIMEOUT;
-		Map localOptions = getOptions();
+		Map<?, ?> localOptions = getOptions();
 		if (localOptions != null) {
 			// See if the connect timeout option is present, if so set
 			Object o = localOptions.get(IRetrieveFileTransferOptions.READ_TIMEOUT);
@@ -247,7 +248,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 
 	protected int getSocketCloseTimeout() {
 		int result = CLOSE_TIMEOUT;
-		Map localOptions = getOptions();
+		Map<?, ?> localOptions = getOptions();
 		if (localOptions != null) {
 			// See if the property is present, if so set
 			Object o = localOptions.get("org.eclipse.ecf.provider.filetransfer.retrieve.closeTimeout"); //$NON-NLS-1$
@@ -282,7 +283,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 		lastModifiedTime = timestamp;
 	}
 
-	protected Map getOptions() {
+	protected Map<?, ?> getOptions() {
 		return options;
 	}
 
@@ -325,6 +326,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 	 * 
 	 * @see org.eclipse.equinox.internal.p2.ecf.filetransfer.core.identity.IIdentifiable#getID()
 	 */
+	@Override
 	public ID getID() {
 		return remoteFileID;
 	}
@@ -354,10 +356,12 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 	protected void fireTransferReceivePausedEvent() {
 		listener.handleTransferEvent(new IIncomingFileTransferReceivePausedEvent() {
 
+			@Override
 			public IIncomingFileTransfer getSource() {
 				return AbstractRetrieveFileTransfer.this;
 			}
 
+			@Override
 			public String toString() {
 				final StringBuffer sb = new StringBuffer("IIncomingFileTransferReceivePausedEvent["); //$NON-NLS-1$
 				sb.append("bytesReceived=").append(bytesReceived) //$NON-NLS-1$
@@ -370,14 +374,17 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 	protected void fireTransferReceiveDoneEvent() {
 		listener.handleTransferEvent(new IIncomingFileTransferReceiveDoneEvent() {
 
+			@Override
 			public IIncomingFileTransfer getSource() {
 				return AbstractRetrieveFileTransfer.this;
 			}
 
+			@Override
 			public Exception getException() {
 				return AbstractRetrieveFileTransfer.this.getException();
 			}
 
+			@Override
 			public String toString() {
 				final StringBuffer sb = new StringBuffer("IIncomingFileTransferReceiveDoneEvent["); //$NON-NLS-1$
 				sb.append("bytesReceived=").append(bytesReceived) //$NON-NLS-1$
@@ -390,10 +397,12 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 
 	protected void fireTransferReceiveDataEvent() {
 		listener.handleTransferEvent(new IIncomingFileTransferReceiveDataEvent() {
+			@Override
 			public IIncomingFileTransfer getSource() {
 				return AbstractRetrieveFileTransfer.this;
 			}
 
+			@Override
 			public String toString() {
 				final StringBuffer sb = new StringBuffer("IIncomingFileTransferReceiveDataEvent["); //$NON-NLS-1$
 				sb.append("bytesReceived=").append(bytesReceived) //$NON-NLS-1$
@@ -411,6 +420,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 	 * setConnectContextForAuthentication
 	 * (org.eclipse.equinox.internal.p2.ecf.filetransfer.core.security.IConnectContext)
 	 */
+	@Override
 	public void setConnectContextForAuthentication(IConnectContext connectContext) {
 		this.connectContext = connectContext;
 	}
@@ -422,6 +432,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 	 * org.eclipse.equinox.internal.p2.ecf.filetransfer.IRetrieveFileTransferContainerAdapter#setProxy
 	 * (org.eclipse.equinox.internal.p2.ecf.filetransfer.core.util.Proxy)
 	 */
+	@Override
 	public void setProxy(Proxy proxy) {
 		this.proxy = proxy;
 	}
@@ -432,6 +443,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 	 * @see
 	 * org.eclipse.equinox.internal.p2.ecf.filetransfer.IIncomingFileTransfer#getBytesReceived()
 	 */
+	@Override
 	public long getBytesReceived() {
 		return bytesReceived;
 	}
@@ -480,6 +492,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 	 * 
 	 * @see org.eclipse.equinox.internal.p2.ecf.filetransfer.IFileTransfer#cancel()
 	 */
+	@Override
 	public void cancel() {
 		if (isPaused()) {
 			setDoneCanceled();
@@ -497,6 +510,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 	 * 
 	 * @see org.eclipse.equinox.internal.p2.ecf.filetransfer.IFileTransfer#getException()
 	 */
+	@Override
 	public synchronized Exception getException() {
 		return exception;
 	}
@@ -506,6 +520,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 	 * 
 	 * @see org.eclipse.equinox.internal.p2.ecf.filetransfer.IFileTransfer#getPercentComplete()
 	 */
+	@Override
 	public double getPercentComplete() {
 		if (fileLength == -1 || fileLength == 0)
 			return fileLength;
@@ -517,6 +532,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 	 * 
 	 * @see org.eclipse.equinox.internal.p2.ecf.filetransfer.IFileTransfer#getFileLength()
 	 */
+	@Override
 	public long getFileLength() {
 		return fileLength;
 	}
@@ -528,6 +544,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 	 * org.eclipse.equinox.internal.p2.ecf.filetransfer.provider.retrieve.AbstractRetrieveFileTransfer
 	 * #getRemoteLastModified()
 	 */
+	@Override
 	public Date getRemoteLastModified() {
 		return lastModifiedTime == 0L ? null : new Date(lastModifiedTime);
 	}
@@ -537,6 +554,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 	 * 
 	 * @see org.eclipse.equinox.internal.p2.ecf.filetransfer.IFileTransfer#isDone()
 	 */
+	@Override
 	public synchronized boolean isDone() {
 		return done;
 	}
@@ -546,6 +564,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 	 * 
 	 * @see org.eclipse.core.runtime.IAdaptable#getAdapter(java.lang.Class)
 	 */
+	@Override
 	public <T> T getAdapter(Class<T> adapter) {
 		if (adapter == null)
 			return null;
@@ -553,7 +572,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 			return adapter.cast(this);
 		}
 		final IAdapterManager adapterManager = Activator.getDefault().getAdapterManager();
-		return (T) ((adapterManager == null) ? null : adapterManager.loadAdapter(this, adapter.getName()));
+		return (adapterManager == null) ? null : adapter.cast(adapterManager.loadAdapter(this, adapter.getName()));
 	}
 
 	/**
@@ -574,7 +593,8 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 	 * sendRetrieveRequest(org.eclipse.equinox.internal.p2.ecf.filetransfer.identity.IFileID,
 	 * org.eclipse.equinox.internal.p2.ecf.filetransfer.IFileTransferListener, java.util.Map)
 	 */
-	public void sendRetrieveRequest(final IFileID remoteFileID1, IFileTransferListener transferListener, Map options1) throws IncomingFileTransferException {
+	@Override
+	public void sendRetrieveRequest(final IFileID remoteFileID1, IFileTransferListener transferListener, Map<?, ?> options1) throws IncomingFileTransferException {
 		sendRetrieveRequest(remoteFileID1, null, transferListener, options1);
 	}
 
@@ -584,6 +604,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 	 * @seeorg.eclipse.equinox.internal.p2.ecf.filetransfer.IRetrieveFileTransferContainerAdapter#
 	 * getRetrieveNamespace()
 	 */
+	@Override
 	public Namespace getRetrieveNamespace() {
 		return IDFactory.getDefault().getNamespaceByName(FileTransferNamespace.PROTOCOL);
 	}
@@ -593,6 +614,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 	 * 
 	 * @see org.eclipse.equinox.internal.p2.ecf.filetransfer.IFileTransferPausable#isPaused()
 	 */
+	@Override
 	public boolean isPaused() {
 		return paused;
 	}
@@ -611,6 +633,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 	 * 
 	 * @see org.eclipse.equinox.internal.p2.ecf.filetransfer.IFileTransferPausable#pause()
 	 */
+	@Override
 	public boolean pause() {
 		return doPause();
 	}
@@ -629,6 +652,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 	 * 
 	 * @see org.eclipse.equinox.internal.p2.ecf.filetransfer.IFileTransferPausable#resume()
 	 */
+	@Override
 	public boolean resume() {
 		return doResume();
 	}
@@ -638,6 +662,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 	 * 
 	 * @see org.eclipse.equinox.internal.p2.ecf.filetransfer.IIncomingFileTransfer#getListener()
 	 */
+	@Override
 	public IFileTransferListener getListener() {
 		return listener;
 	}
@@ -677,6 +702,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 			 * @seeorg.eclipse.equinox.internal.p2.ecf.filetransfer.events.
 			 * IIncomingFileTransferEvent#getFileID()
 			 */
+			@Override
 			public IIncomingFileTransfer getSource() {
 				return AbstractRetrieveFileTransfer.this;
 			}
@@ -687,6 +713,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 			 * @seeorg.eclipse.equinox.internal.p2.ecf.filetransfer.events.
 			 * IIncomingFileTransferReceiveStartEvent#getFileID()
 			 */
+			@Override
 			public IFileID getFileID() {
 				return remoteFileID;
 			}
@@ -698,6 +725,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 			 * IIncomingFileTransferReceiveStartEvent
 			 * #receive(java.io.File)
 			 */
+			@Override
 			public IIncomingFileTransfer receive(File localFileToSave) throws IOException {
 				return receive(localFileToSave, null);
 			}
@@ -710,6 +738,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 			 * #receive(java.io.File,
 			 * org.eclipse.equinox.internal.p2.ecf.filetransfer.FileTransferJob)
 			 */
+			@Override
 			public IIncomingFileTransfer receive(File localFileToSave, FileTransferJob fileTransferJob) throws IOException {
 				setOutputStream(new BufferedOutputStream(new FileOutputStream(localFileToSave)));
 				setupAndScheduleJob(fileTransferJob);
@@ -722,6 +751,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 			 * @throws IOException
 			 *             not thrown in this implementation.
 			 */
+			@Override
 			public IIncomingFileTransfer receive(OutputStream streamToStore) throws IOException {
 				return receive(streamToStore, null);
 			}
@@ -730,6 +760,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 			 * @throws IOException
 			 *             not actually thrown by this implementation.
 			 */
+			@Override
 			public IIncomingFileTransfer receive(OutputStream streamToStore, FileTransferJob fileTransferJob) throws IOException {
 				setOutputStream(streamToStore);
 				setCloseOutputStream(false);
@@ -743,6 +774,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 			 * @seeorg.eclipse.equinox.internal.p2.ecf.filetransfer.events.
 			 * IIncomingFileTransferReceiveStartEvent#cancel()
 			 */
+			@Override
 			public void cancel() {
 				AbstractRetrieveFileTransfer.this.cancel();
 			}
@@ -752,6 +784,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 			 * 
 			 * @see java.lang.Object#toString()
 			 */
+			@Override
 			public String toString() {
 				final StringBuffer sb = new StringBuffer("IIncomingFileTransferReceiveStartEvent["); //$NON-NLS-1$
 				sb.append("isdone=").append(isDone()).append(";"); //$NON-NLS-1$ //$NON-NLS-2$
@@ -760,7 +793,8 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 				return sb.toString();
 			}
 
-			public Map getResponseHeaders() {
+			@Override
+			public Map<String, ?> getResponseHeaders() {
 				return responseHeaders;
 			}
 
@@ -770,18 +804,22 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 	protected void fireReceiveResumedEvent() {
 		listener.handleTransferEvent(new IIncomingFileTransferReceiveResumedEvent() {
 
+			@Override
 			public IIncomingFileTransfer getSource() {
 				return AbstractRetrieveFileTransfer.this;
 			}
 
+			@Override
 			public IFileID getFileID() {
 				return remoteFileID;
 			}
 
+			@Override
 			public IIncomingFileTransfer receive(File localFileToSave, boolean append) throws IOException {
 				return receive(localFileToSave, null, append);
 			}
 
+			@Override
 			public IIncomingFileTransfer receive(File localFileToSave, FileTransferJob fileTransferJob, boolean append) throws IOException {
 				setOutputStream(new BufferedOutputStream(new FileOutputStream(localFileToSave.getName(), append)));
 				setupAndScheduleJob(fileTransferJob);
@@ -794,6 +832,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 			 * @throws IOException
 			 *             not thrown in this implementation.
 			 */
+			@Override
 			public IIncomingFileTransfer receive(OutputStream streamToStore) throws IOException {
 				return receive(streamToStore, null);
 			}
@@ -802,6 +841,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 			 * @throws IOException
 			 *             not actually thrown by this implementation.
 			 */
+			@Override
 			public IIncomingFileTransfer receive(OutputStream streamToStore, FileTransferJob fileTransferJob) throws IOException {
 				setOutputStream(streamToStore);
 				setCloseOutputStream(false);
@@ -815,10 +855,12 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 			 * @seeorg.eclipse.equinox.internal.p2.ecf.filetransfer.events.
 			 * IIncomingFileTransferReceiveStartEvent#cancel()
 			 */
+			@Override
 			public void cancel() {
 				hardClose();
 			}
 
+			@Override
 			public String toString() {
 				final StringBuffer sb = new StringBuffer("IIncomingFileTransferReceiveResumedEvent["); //$NON-NLS-1$
 				sb.append("isdone=").append(isDone()).append(";"); //$NON-NLS-1$ //$NON-NLS-2$
@@ -827,7 +869,8 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 				return sb.toString();
 			}
 
-			public Map getResponseHeaders() {
+			@Override
+			public Map<String, ?> getResponseHeaders() {
 				return responseHeaders;
 			}
 
@@ -841,6 +884,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 	 * org.eclipse.equinox.internal.p2.ecf.filetransfer.IIncomingFileTransfer#getFileRangeSpecification
 	 * ()
 	 */
+	@Override
 	public IFileRangeSpecification getFileRangeSpecification() {
 		return rangeSpecification;
 	}
@@ -856,7 +900,8 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 	/**
 	 * @throws IncomingFileTransferException if some problem sending retrieve request
 	 */
-	public void sendRetrieveRequest(IFileID rFileID, IFileRangeSpecification rangeSpec, IFileTransferListener transferListener, Map ops) throws IncomingFileTransferException {
+	@Override
+	public void sendRetrieveRequest(IFileID rFileID, IFileRangeSpecification rangeSpec, IFileTransferListener transferListener, Map<?, ?> ops) throws IncomingFileTransferException {
 		Assert.isNotNull(rFileID, Messages.AbstractRetrieveFileTransfer_RemoteFileID_Not_Null);
 		Assert.isNotNull(transferListener, Messages.AbstractRetrieveFileTransfer_TransferListener_Not_Null);
 		synchronized (jobLock) {
@@ -970,6 +1015,7 @@ public abstract class AbstractRetrieveFileTransfer implements IIncomingFileTrans
 	 * @see
 	 * org.eclipse.equinox.internal.p2.ecf.filetransfer.IIncomingFileTransfer#getRemoteFileName()
 	 */
+	@Override
 	public String getRemoteFileName() {
 		String pathStr = getRemoteFileURL().getPath();
 		if (pathStr.length() > 0) {

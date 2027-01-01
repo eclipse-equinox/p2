@@ -49,7 +49,6 @@ import org.osgi.util.tracker.ServiceTrackerCustomizer;
 /**
  * The activator class controls the plug-in life cycle
  */
-@SuppressWarnings("restriction")
 public class HttpClientJavaPlugin {
 
 	private static final class ScopedHttpClientCustomizer implements ServiceTrackerCustomizer<HttpClient, HttpClient> {
@@ -69,14 +68,14 @@ public class HttpClientJavaPlugin {
 			return context.getService(reference);
 		}
 
-		private boolean hasScope(ServiceReference<HttpClient> reference, String neededScope) {
+		private boolean hasScope(ServiceReference<HttpClient> reference, String requiredScope) {
 			Object scopeProperty = reference.getProperty("http.client.scope"); //$NON-NLS-1$
 			if (scopeProperty == null || !(scopeProperty instanceof String)) {
 				return false;
 			}
 			String[] scopes = ((String) scopeProperty).split("\\s*,\\s*"); //$NON-NLS-1$
 			for (String scope : scopes) {
-				if (neededScope.equals(scope) || (scope.endsWith("*") && neededScope.startsWith(scope.substring(0, scope.length() - 1)))) { //$NON-NLS-1$
+				if (requiredScope.equals(scope) || (scope.endsWith("*") && requiredScope.startsWith(scope.substring(0, scope.length() - 1)))) { //$NON-NLS-1$
 					return true;
 				}
 			}
@@ -181,7 +180,7 @@ public class HttpClientJavaPlugin {
 
 	private synchronized LogService getLogService() {
 		if (logServiceTracker == null) {
-			logServiceTracker = new ServiceTracker<LogService, LogService>(this.context, LogService.class, null);
+			logServiceTracker = new ServiceTracker<>(this.context, LogService.class, null);
 			logServiceTracker.open();
 		}
 		return logServiceTracker.getService();
@@ -223,7 +222,7 @@ public class HttpClientJavaPlugin {
 	 */
 	public synchronized SSLContextFactory getSSLContextFactory() {
 		if (sslContextFactoryTracker == null) {
-			sslContextFactoryTracker = new ServiceTracker<SSLContextFactory, SSLContextFactory>(this.context, SSLContextFactory.class, null);
+			sslContextFactoryTracker = new ServiceTracker<>(this.context, SSLContextFactory.class, null);
 			sslContextFactoryTracker.open();
 		}
 		SSLContextFactory service = sslContextFactoryTracker.getService();
@@ -232,7 +231,7 @@ public class HttpClientJavaPlugin {
 
 	public synchronized INTLMProxyHandler getNTLMProxyHandler() {
 		if (ntlmProxyHandlerTracker == null) {
-			ntlmProxyHandlerTracker = new ServiceTracker<INTLMProxyHandler, INTLMProxyHandler>(this.context, INTLMProxyHandler.class, null);
+			ntlmProxyHandlerTracker = new ServiceTracker<>(this.context, INTLMProxyHandler.class, null);
 			ntlmProxyHandlerTracker.open();
 		}
 		INTLMProxyHandler service = ntlmProxyHandlerTracker.getService();
@@ -244,13 +243,13 @@ public class HttpClientJavaPlugin {
 
 	public synchronized IHttpClientFactory getHttpClientFactory() {
 		if (httpClientFactoryTracker == null) {
-			httpClientFactoryTracker = new ServiceTracker<IHttpClientFactory, IHttpClientFactory>(this.context, IHttpClientFactory.class, null);
+			httpClientFactoryTracker = new ServiceTracker<>(this.context, IHttpClientFactory.class, null);
 			httpClientFactoryTracker.open();
 		}
 		IHttpClientFactory service = httpClientFactoryTracker.getService();
 		if (service == null) {
 			service = new ECFHttpClientFactory();
-			Dictionary<String, Object> serviceProperties = new Hashtable<String, Object>();
+			Dictionary<String, Object> serviceProperties = new Hashtable<>();
 			serviceProperties.put(Constants.SERVICE_RANKING, Integer.MIN_VALUE);
 			context.registerService(IHttpClientFactory.class, service, serviceProperties);
 		}
@@ -261,7 +260,7 @@ public class HttpClientJavaPlugin {
 		HttpClient service;
 		if (isUseSharedClient()) {
 			if (browseClientTracker == null) {
-				browseClientTracker = new ServiceTracker<HttpClient, HttpClient>(context, HttpClient.class,
+				browseClientTracker = new ServiceTracker<>(context, HttpClient.class,
 						new ScopedHttpClientCustomizer(context, IRemoteFileSystemBrowser.class.getName()));
 				browseClientTracker.open();
 			}
@@ -279,7 +278,7 @@ public class HttpClientJavaPlugin {
 		HttpClient service;
 		if (isUseSharedClient()) {
 			if (retrieveClientTracker == null) {
-				retrieveClientTracker = new ServiceTracker<HttpClient, HttpClient>(context, HttpClient.class,
+				retrieveClientTracker = new ServiceTracker<>(context, HttpClient.class,
 						new ScopedHttpClientCustomizer(context, IRetrieveFileTransfer.class.getName()));
 				retrieveClientTracker.open();
 			}
@@ -296,7 +295,7 @@ public class HttpClientJavaPlugin {
 	private HttpClient registerHttpClient() {
 		HttpClient client = buildHttpClient();
 
-		Dictionary<String, Object> serviceProperties = new Hashtable<String, Object>();
+		Dictionary<String, Object> serviceProperties = new Hashtable<>();
 		serviceProperties.put(Constants.SERVICE_RANKING, Integer.MIN_VALUE);
 		serviceProperties.put("http.client.scope", "org.eclipse.equinox.internal.p2.ecf.filetransfer.service.*"); //$NON-NLS-1$ //$NON-NLS-2$
 		context.registerService(new String[] { HttpClient.class.getName() }, client, serviceProperties);
@@ -351,7 +350,7 @@ public class HttpClientJavaPlugin {
 			// Can't happen
 			throw new ECFRuntimeException(e);
 		}
-		List<ServiceReference<IHttpClientModifier>> orderedServices = new ArrayList<ServiceReference<IHttpClientModifier>>(serviceReferences);
+		List<ServiceReference<IHttpClientModifier>> orderedServices = new ArrayList<>(serviceReferences);
 		if (orderedServices.size() < 2) {
 			return orderedServices;
 		}

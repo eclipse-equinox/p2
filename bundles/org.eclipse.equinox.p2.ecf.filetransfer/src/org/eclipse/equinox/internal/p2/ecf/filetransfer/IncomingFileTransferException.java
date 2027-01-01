@@ -24,7 +24,7 @@ public class IncomingFileTransferException extends ECFException {
 	private static final long serialVersionUID = 2438441801862623371L;
 
 	private int errorCode = -1;
-	private Map responseHeaders;
+	private Map<String, ?> responseHeaders;
 
 	public IncomingFileTransferException(IStatus status) {
 		super(status);
@@ -73,7 +73,7 @@ public class IncomingFileTransferException extends ECFException {
 	 * @param responseHeaders responseHeaders
 	 * @since 4.0
 	 */
-	public IncomingFileTransferException(String message, Throwable cause, int errorCode, Map responseHeaders) {
+	public IncomingFileTransferException(String message, Throwable cause, int errorCode, Map<String, ?> responseHeaders) {
 		super(message, cause);
 		this.errorCode = errorCode;
 		this.responseHeaders = responseHeaders;
@@ -85,7 +85,7 @@ public class IncomingFileTransferException extends ECFException {
 	 * @param responseHeaders responseHeaders
 	 * @since 4.0
 	 */
-	public IncomingFileTransferException(String message, int errorCode, Map responseHeaders) {
+	public IncomingFileTransferException(String message, int errorCode, Map<String, ?> responseHeaders) {
 		super(message);
 		this.errorCode = errorCode;
 		this.responseHeaders = responseHeaders;
@@ -97,7 +97,7 @@ public class IncomingFileTransferException extends ECFException {
 	 * @param responseHeaders responseHeaders
 	 * @since 4.0
 	 */
-	public IncomingFileTransferException(Throwable cause, int errorCode, Map responseHeaders) {
+	public IncomingFileTransferException(Throwable cause, int errorCode, Map<String, ?> responseHeaders) {
 		super(cause);
 		this.errorCode = errorCode;
 		this.responseHeaders = responseHeaders;
@@ -111,7 +111,7 @@ public class IncomingFileTransferException extends ECFException {
 	 * @since 4.0
 	 * @return Map response headers
 	 */
-	public Map getResponseHeaders() {
+	public Map<String, ?> getResponseHeaders() {
 		return responseHeaders;
 	}
 }

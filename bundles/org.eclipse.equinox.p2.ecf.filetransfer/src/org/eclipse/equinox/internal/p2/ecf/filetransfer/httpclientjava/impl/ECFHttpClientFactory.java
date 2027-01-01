@@ -32,7 +32,6 @@ import org.eclipse.equinox.internal.p2.ecf.filetransfer.httpclientjava.HttpClien
 import org.eclipse.equinox.internal.p2.ecf.filetransfer.httpclientjava.HttpClientRetrieveFileTransfer;
 import org.osgi.service.component.annotations.Component;
 
-@SuppressWarnings({ "restriction" })
 @Component
 public class ECFHttpClientFactory implements IHttpClientFactory {
 	public static final int DEFAULT_CONNECTION_TIMEOUT = HttpClientOptions.RETRIEVE_DEFAULT_CONNECTION_TIMEOUT;
@@ -58,12 +57,12 @@ public class ECFHttpClientFactory implements IHttpClientFactory {
 				}
 			} else {
 				if (sslContextProtocol == null)
-					throw new NoSuchProviderException("Null protocol not supported for provider=" + sslContextProvider);
+					throw new NoSuchProviderException("Null protocol not supported for provider=" + sslContextProvider); //$NON-NLS-1$
 				builder.sslContext(sslContextFactory.getInstance(sslContextProtocol, sslContextProvider));
 			}
 		} catch (NoSuchAlgorithmException | NoSuchProviderException e) {
 			HttpClientJavaPlugin.getDefault().log(new Status(IStatus.ERROR, HttpClientJavaPlugin.PLUGIN_ID,
-					"Could not set SSLContext when creating jre HttpClient", e));
+					"Could not set SSLContext when creating jre HttpClient", e)); //$NON-NLS-1$
 		}
 		builder = HttpClientJavaPlugin.getDefault().runModifiers(builder, new ModifierRunner<HttpClient.Builder>() {
 			@Override

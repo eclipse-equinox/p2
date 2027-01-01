@@ -56,6 +56,7 @@ public class FileIDFactory implements IFileIDFactory {
 	 *             thrown if some problem creating IFileID from given namespace
 	 *             and filename
 	 */
+	@Override
 	public IFileID createFileID(Namespace namespace, URL remoteFile) throws FileCreateException {
 		return createFileID(namespace, new Object[] {remoteFile});
 	}
@@ -74,6 +75,7 @@ public class FileIDFactory implements IFileIDFactory {
 	 *             thrown if some problem creating IFileID from given namespace
 	 *             and filename
 	 */
+	@Override
 	public IFileID createFileID(Namespace namespace, String remoteFile) throws FileCreateException {
 		return createFileID(namespace, new Object[] {remoteFile});
 	}
@@ -93,6 +95,7 @@ public class FileIDFactory implements IFileIDFactory {
 	 *             and filename
 	 * @since 5.0
 	 */
+	@Override
 	public IFileID createFileID(Namespace namespace, URI remoteFile) throws FileCreateException {
 		return createFileID(namespace, new Object[] {remoteFile});
 	}
@@ -114,6 +117,7 @@ public class FileIDFactory implements IFileIDFactory {
 	 *             thrown if some problem creating IFileID from given namespace
 	 *             and filename
 	 */
+	@Override
 	public IFileID createFileID(Namespace namespace, Object[] arguments) throws FileCreateException {
 		Trace.entering(Activator.PLUGIN_ID, FileTransferDebugOptions.METHODS_ENTERING, this.getClass(), "createFileID", new Object[] {namespace, arguments}); //$NON-NLS-1$
 		try {

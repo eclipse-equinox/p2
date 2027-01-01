@@ -87,18 +87,17 @@ import org.eclipse.equinox.internal.p2.ecf.filetransfer.provider.util.JREProxyHe
 import org.eclipse.equinox.internal.p2.ecf.filetransfer.provider.util.ProxySetupHelper;
 import org.eclipse.osgi.util.NLS;
 
-@SuppressWarnings("restriction")
 public class HttpClientRetrieveFileTransfer extends AbstractRetrieveFileTransfer {
 
-	private static final String IDENTITY_ENCODING = "identity";
+	private static final String IDENTITY_ENCODING = "identity"; //$NON-NLS-1$
 
-	private static final String GZIP_ENCODING = "gzip";
+	private static final String GZIP_ENCODING = "gzip"; //$NON-NLS-1$
 
-	private static final String ACCEPT_ENCODING_HEADER = "Accept-Encoding";
+	private static final String ACCEPT_ENCODING_HEADER = "Accept-Encoding"; //$NON-NLS-1$
 
-	private static final String CONTENT_ENCODING_HEADER = "Content-Encoding";
+	private static final String CONTENT_ENCODING_HEADER = "Content-Encoding"; //$NON-NLS-1$
 
-	private static final String RANGE = "Range";
+	private static final String RANGE = "Range"; //$NON-NLS-1$
 
 	private static final String USERNAME_PREFIX = Messages.HttpClientRetrieveFileTransfer_Username_Prefix;
 
@@ -308,8 +307,8 @@ public class HttpClientRetrieveFileTransfer extends AbstractRetrieveFileTransfer
 		setRequestHeaderValuesFromOptions(builder);
 		// Setup Basic Authentication
 		if (username != null) {
-			byte[] credentials = Base64.getEncoder().encode((username + ":" + password).getBytes(StandardCharsets.UTF_8));
-			requestConfigBuilder.header("Authorization", "Basic " + new String(credentials, StandardCharsets.UTF_8));
+			byte[] credentials = Base64.getEncoder().encode((username + ":" + password).getBytes(StandardCharsets.UTF_8)); //$NON-NLS-1$
+			requestConfigBuilder.header("Authorization", "Basic " + new String(credentials, StandardCharsets.UTF_8)); //$NON-NLS-1$ //$NON-NLS-2$
 		}
 	}
 
@@ -429,9 +428,13 @@ public class HttpClientRetrieveFileTransfer extends AbstractRetrieveFileTransfer
 
 		@Override
 		protected boolean allowNTLMAuthentication() {
-			return ECFHttpClientFactory.getNTLMProxyHandler(httpContext).allowNTLMAuthentication(getOptions());
+			return ECFHttpClientFactory.getNTLMProxyHandler(httpContext).allowNTLMAuthentication(getRequestOptions());
 		}
 
+	}
+
+	Map<?, ?> getRequestOptions() {
+		return getOptions();
 	}
 
 	Proxy getProxy() {
@@ -637,14 +640,12 @@ public class HttpClientRetrieveFileTransfer extends AbstractRetrieveFileTransfer
 		Trace.exiting(HttpClientJavaPlugin.PLUGIN_ID, DebugOptions.METHODS_EXITING, this.getClass(), "openStreams"); //$NON-NLS-1$
 	}
 
-	private void consume(CompletableFuture<HttpResponse<InputStream>> httpResponse) {
-		httpResponse.thenAccept(resp -> {
-			InputStream stream = resp.body();
-			if (stream != null) {
-				try {
-					stream.close();
-				} catch (IOException e) {
-				}
+	private void consume(CompletableFuture<HttpResponse<InputStream>> response) {
+		response.thenAccept(resp -> {
+			try (InputStream stream = resp.body()) {
+				// closing the body releases the connection
+			} catch (IOException e) {
+				// ignore, the response is discarded anyway
 			}
 		});
 	}
@@ -940,10 +941,11 @@ public class HttpClientRetrieveFileTransfer extends AbstractRetrieveFileTransfer
 	protected void fireConnectStartEvent() {
 		Trace.entering(HttpClientJavaPlugin.PLUGIN_ID, DebugOptions.METHODS_ENTERING, this.getClass(), "fireConnectStartEvent"); //$NON-NLS-1$
 		// TODO: should the following be in super.fireReceiveStartEvent();
+		final IFileID fileID = remoteFileID;
 		listener.handleTransferEvent(new IFileTransferConnectStartEvent() {
 			@Override
 			public IFileID getFileID() {
-				return remoteFileID;
+				return fileID;
 			}
 
 			@Override
@@ -1023,7 +1025,7 @@ public class HttpClientRetrieveFileTransfer extends AbstractRetrieveFileTransfer
 			return Status.CANCEL_STATUS;
 		} catch (Exception e) {
 			if (e instanceof ExecutionException) {
-				Throwable cause = ((ExecutionException) e).getCause();
+				Throwable cause = e.getCause();
 				if (cause instanceof Exception) {
 					e = (Exception) cause;
 				}

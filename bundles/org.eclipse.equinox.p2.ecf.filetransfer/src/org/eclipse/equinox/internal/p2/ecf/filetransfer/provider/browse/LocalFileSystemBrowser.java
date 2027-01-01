@@ -45,6 +45,7 @@ public class LocalFileSystemBrowser extends AbstractFileSystemBrowser {
 			throw new RemoteFileSystemException(NLS.bind(Messages.FileSystemBrowser_EXCEPTION_DIRECTORY_DOES_NOT_EXIST, local));
 	}
 
+	@Override
 	protected void runRequest() throws Exception {
 		if (local.isDirectory()) {
 			File[] files = local.listFiles();
@@ -58,6 +59,7 @@ public class LocalFileSystemBrowser extends AbstractFileSystemBrowser {
 		}
 	}
 
+	@Override
 	protected void setupProxy(Proxy proxy) {
 		// nothing
 	}

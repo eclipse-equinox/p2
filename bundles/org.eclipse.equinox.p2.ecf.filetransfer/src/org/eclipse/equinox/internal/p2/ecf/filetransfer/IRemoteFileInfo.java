@@ -25,6 +25,7 @@ public interface IRemoteFileInfo {
 	/**
 	 * @deprecated
 	 */
+	@Deprecated
 	public static final int NONE = NO_LENGTH;
 
 	public static final int NO_LAST_MODIFIED = 0;

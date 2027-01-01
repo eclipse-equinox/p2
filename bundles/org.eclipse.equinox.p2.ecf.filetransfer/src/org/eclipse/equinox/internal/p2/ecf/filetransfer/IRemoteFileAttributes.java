@@ -41,7 +41,7 @@ public interface IRemoteFileAttributes {
 	 * 
 	 * @return Iterator of the attribute keys for this map.  Will not return <code>null</code>.
 	 */
-	public Iterator getAttributeKeys();
+	public Iterator<String> getAttributeKeys();
 
 	/**
 	 * Set a given attribute value in this remote file attributes.

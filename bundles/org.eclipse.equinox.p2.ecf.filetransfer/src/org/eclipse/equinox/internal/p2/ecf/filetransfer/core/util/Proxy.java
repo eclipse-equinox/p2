@@ -55,6 +55,7 @@ public class Proxy implements Serializable {
 				return null;
 		}
 
+		@Override
 		public String toString() {
 			return name;
 		}
@@ -121,12 +122,14 @@ public class Proxy implements Serializable {
 		return (username != null && !username.equals("")); //$NON-NLS-1$
 	}
 
+	@Override
 	public String toString() {
 		if (getType() == Type.DIRECT)
 			return "DIRECT"; //$NON-NLS-1$
 		return getType() + " @ " + getAddress(); //$NON-NLS-1$
 	}
 
+	@Override
 	public final boolean equals(Object obj) {
 		if (obj == null || !(obj instanceof Proxy))
 			return false;
@@ -140,6 +143,7 @@ public class Proxy implements Serializable {
 		return false;
 	}
 
+	@Override
 	public final int hashCode() {
 		if (getAddress() == null)
 			return getType().hashCode();

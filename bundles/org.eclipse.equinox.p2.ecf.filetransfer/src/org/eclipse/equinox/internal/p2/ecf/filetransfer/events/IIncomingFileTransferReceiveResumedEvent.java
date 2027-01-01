@@ -151,5 +151,5 @@ public interface IIncomingFileTransferReceiveResumedEvent extends IIncomingFileT
 	 * @return Map of response headers.  <code>null</code> if no headers available.
 	 * @since 4.0
 	 */
-	public Map getResponseHeaders();
+	public Map<String, ?> getResponseHeaders();
 }

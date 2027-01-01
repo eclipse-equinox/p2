@@ -88,6 +88,7 @@ public class URLFileSystemBrowser extends AbstractFileSystemBrowser {
 	/* (non-Javadoc)
 	 * @see org.eclipse.equinox.internal.p2.ecf.filetransfer.provider.browse.AbstractFileSystemBrowser#runRequest()
 	 */
+	@Override
 	protected void runRequest() throws Exception {
 		int code = -1;
 		try {
@@ -111,8 +112,9 @@ public class URLFileSystemBrowser extends AbstractFileSystemBrowser {
 				httpConnection.setRequestMethod("HEAD"); //$NON-NLS-1$
 				httpConnection.connect();
 			} else {
-				InputStream ins = urlConnection.getInputStream();
-				ins.close();
+				try (InputStream ins = urlConnection.getInputStream()) {
+					// only opening and closing the stream is needed
+				}
 			}
 			code = getResponseCode(urlConnection);
 			if (isHTTP()) {
@@ -191,11 +193,13 @@ public class URLFileSystemBrowser extends AbstractFileSystemBrowser {
 		/* (non-Javadoc)
 		 * @see java.net.Authenticator#getPasswordAuthentication()
 		 */
+		@Override
 		protected PasswordAuthentication getPasswordAuthentication() {
 			return new PasswordAuthentication(username, password.toCharArray());
 		}
 	}
 
+	@Override
 	protected void setupProxy(final Proxy proxy2) {
 		proxyHelper.setupProxy(proxy2);
 	}

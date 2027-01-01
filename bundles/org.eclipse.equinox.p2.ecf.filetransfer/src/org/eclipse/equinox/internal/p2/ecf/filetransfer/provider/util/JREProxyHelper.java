@@ -59,6 +59,7 @@ public class JREProxyHelper {
 					/* (non-Javadoc)
 					 * @see java.net.Authenticator#getPasswordAuthentication()
 					 */
+					@Override
 					protected PasswordAuthentication getPasswordAuthentication() {
 						return new PasswordAuthentication(username, password.toCharArray());
 					}
@@ -71,6 +72,7 @@ public class JREProxyHelper {
 				/* (non-Javadoc)
 				 * @see java.net.Authenticator#getPasswordAuthentication()
 				 */
+				@Override
 				protected PasswordAuthentication getPasswordAuthentication() {
 					return null;
 				}

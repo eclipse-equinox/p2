@@ -28,7 +28,6 @@ import org.eclipse.equinox.internal.p2.ecf.filetransfer.internal.DebugOptions;
 import org.eclipse.equinox.internal.p2.ecf.filetransfer.httpclientjava.HttpClientRetrieveFileTransfer;
 import org.osgi.framework.FrameworkUtil;
 
-@SuppressWarnings("restriction")
 public class HttpClientProxyCredentialProvider extends Authenticator {
 	private static final String COMPUTERNAME_ENV = "COMPUTERNAME"; //$NON-NLS-1$
 	private static final String HOSTNAME_ENV = "HOSTNAME"; //$NON-NLS-1$

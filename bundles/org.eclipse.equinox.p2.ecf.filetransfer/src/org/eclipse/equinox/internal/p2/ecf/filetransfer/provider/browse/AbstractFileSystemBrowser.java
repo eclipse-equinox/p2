@@ -65,6 +65,7 @@ public abstract class AbstractFileSystemBrowser {
 			super(fileID.getName());
 		}
 
+		@Override
 		protected IStatus run(IProgressMonitor monitor) {
 			try {
 				if (monitor.isCanceled())
@@ -87,6 +88,7 @@ public abstract class AbstractFileSystemBrowser {
 			return request;
 		}
 
+		@Override
 		protected void canceling() {
 			request.cancel();
 		}
@@ -126,6 +128,7 @@ public abstract class AbstractFileSystemBrowser {
 	}
 
 	public abstract class RemoteFileSystemRequest implements IRemoteFileSystemRequest {
+		@Override
 		public void cancel() {
 			synchronized (lock) {
 				if (job != null)
@@ -133,10 +136,12 @@ public abstract class AbstractFileSystemBrowser {
 			}
 		}
 
+		@Override
 		public IFileID getFileID() {
 			return fileID;
 		}
 
+		@Override
 		public IRemoteFileSystemListener getRemoteFileListener() {
 			return listener;
 		}
@@ -158,6 +163,7 @@ public abstract class AbstractFileSystemBrowser {
 
 	protected IRemoteFileSystemRequest createRemoteFileSystemRequest() {
 		return new RemoteFileSystemRequest() {
+			@Override
 			public <T> T getAdapter(Class<T> adapter) {
 				if (adapter == null) {
 					return null;
@@ -177,22 +183,26 @@ public abstract class AbstractFileSystemBrowser {
 	protected IRemoteFileSystemEvent createRemoteFileEvent() {
 		return new IRemoteFileSystemBrowseEvent() {
 
+			@Override
 			public IFileID getFileID() {
 				return fileID;
 			}
 
+			@Override
 			public Exception getException() {
 				return exception;
 			}
 
+			@Override
 			public String toString() {
 				StringBuilder buf = new StringBuilder("RemoteFileSystemBrowseEvent["); //$NON-NLS-1$
 				buf.append("fileID=").append(fileID).append(";"); //$NON-NLS-1$ //$NON-NLS-2$
-				List list = (remoteFiles != null) ? Arrays.asList(remoteFiles) : null;
+				List<IRemoteFile> list = (remoteFiles != null) ? Arrays.asList(remoteFiles) : null;
 				buf.append("files=").append(list).append("]"); //$NON-NLS-1$ //$NON-NLS-2$
 				return buf.toString();
 			}
 
+			@Override
 			public IRemoteFile[] getRemoteFiles() {
 				return remoteFiles;
 			}

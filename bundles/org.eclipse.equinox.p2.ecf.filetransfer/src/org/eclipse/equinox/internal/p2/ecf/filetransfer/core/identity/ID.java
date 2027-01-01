@@ -36,8 +36,10 @@ import org.eclipse.core.runtime.IAdaptable;
 public interface ID extends java.io.Serializable, java.lang.Comparable,
 		java.security.Principal, IAdaptable {
 
+	@Override
 	public boolean equals(Object obj);
 
+	@Override
 	public int hashCode();
 
 	/**
@@ -47,6 +49,7 @@ public interface ID extends java.io.Serializable, java.lang.Comparable,
 	 *         be a unique String within the Namespace returned by
 	 *         getNamespace()
 	 */
+	@Override
 	public String getName();
 
 	/**
