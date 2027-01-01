@@ -58,11 +58,10 @@ import org.osgi.service.component.annotations.Deactivate;
 import org.apache.hc.core5.pool.PoolConcurrencyPolicy;
 import org.apache.hc.core5.pool.PoolReusePolicy;
 
-@SuppressWarnings({ "restriction" })
 @Component
 public class ECFHttpClientFactory implements IHttpClientFactory {
-	private static final List<String> DEFAULT_PREFERRED_AUTH_SCHEMES_NO_NTLM = Arrays.asList("Basic","Digest");
-	private static final List<String> DEFAULT_PREFERRED_AUTH_SCHEMES = Arrays.asList("Basic", "Digest", "NTLM");
+	private static final List<String> DEFAULT_PREFERRED_AUTH_SCHEMES_NO_NTLM = Arrays.asList("Basic","Digest"); //$NON-NLS-1$ //$NON-NLS-2$
+	private static final List<String> DEFAULT_PREFERRED_AUTH_SCHEMES = Arrays.asList("Basic", "Digest", "NTLM"); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
 	public static final int DEFAULT_CONNECTION_TIMEOUT = HttpClientOptions.RETRIEVE_DEFAULT_CONNECTION_TIMEOUT;
 	public static final int DEFAULT_CONNECTION_TTL = HttpClientOptions.RETRIEVE_DEFAULT_CONNECTION_TTL;
 	public static final int DEFAULT_READ_TIMEOUT = HttpClientOptions.RETRIEVE_DEFAULT_READ_TIMEOUT;
@@ -71,7 +70,8 @@ public class ECFHttpClientFactory implements IHttpClientFactory {
 
 	public static final String NTLM_PROXY_HANDLER_ATTR = INTLMProxyHandler.class.getName();
 
-	private static final Registry<AuthSchemeFactory> DEFAULT_AUTH_SCHEME_REGISTRY = RegistryBuilder.<AuthSchemeFactory> create().register("Basic", BasicSchemeFactory.INSTANCE).register("Digest", DigestSchemeFactory.INSTANCE).register("NTLM", NTLMSchemeFactory.INSTANCE).build();
+	@SuppressWarnings("deprecation")
+	private static final Registry<AuthSchemeFactory> DEFAULT_AUTH_SCHEME_REGISTRY = RegistryBuilder.<AuthSchemeFactory> create().register("Basic", BasicSchemeFactory.INSTANCE).register("Digest", DigestSchemeFactory.INSTANCE).register("NTLM", NTLMSchemeFactory.INSTANCE).build(); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
 
 	private static final SocketConfig DEFAULT_SOCKET_CONFIG = SocketConfig.copy(SocketConfig.DEFAULT).setSoTimeout(DEFAULT_READ_TIMEOUT, TimeUnit.MILLISECONDS).setTcpNoDelay(true)// Disable Nagle - see
 			// https://en.wikipedia.org/wiki/Nagle%27s_algorithm#Negative_effect_on_larger_writes
@@ -87,6 +87,7 @@ public class ECFHttpClientFactory implements IHttpClientFactory {
 	private List<WeakReference<CloseableHttpClient>> trackedClients;
 
 	@Override
+	@SuppressWarnings("deprecation")
 	public HttpClientBuilder newClient() {
 		HttpClientBuilder builder = createHttpClientBuilder();
 		builder.setDefaultCredentialsProvider(new HttpClientProxyCredentialProvider());
@@ -143,6 +144,7 @@ public class ECFHttpClientFactory implements IHttpClientFactory {
 	}
 
 	@Override
+	@SuppressWarnings("deprecation")
 	public RequestConfig.Builder newRequestConfig(final HttpClientContext context, final Map<?, ?> localOptions) {
 		Builder builder = RequestConfig.custom();
 		int connectionRequestTimeout = DEFAULT_CONNECTION_REQUEST_TIMEOUT;
@@ -189,6 +191,7 @@ public class ECFHttpClientFactory implements IHttpClientFactory {
 		return defaultValue;
 	}
 
+	@SuppressWarnings("deprecation")
 	private static void configureSSLSocketFactory(PoolingHttpClientConnectionManagerBuilder cm) {
 		SSLSocketFactory sslSocketFactory = Activator.getDefault().getSSLSocketFactory();
 		if (sslSocketFactory == null) {
@@ -204,8 +207,8 @@ public class ECFHttpClientFactory implements IHttpClientFactory {
 		}
 		if (sslSocketFactory != null) {
 			PublicSuffixMatcher publicSuffixMatcherCopy = PublicSuffixMatcherLoader.getDefault();
-			String systemHttpsProtocols = System.getProperty("https.protocols");
-			String systemCipherSuites = System.getProperty("https.cipherSuites");
+			String systemHttpsProtocols = System.getProperty("https.protocols"); //$NON-NLS-1$
+			String systemCipherSuites = System.getProperty("https.cipherSuites"); //$NON-NLS-1$
 			String[] supportedProtocols = split(systemHttpsProtocols);
 			String[] supportedCipherSuites = split(systemCipherSuites);
 			HostnameVerifier hostnameVerifierCopy = new DefaultHostnameVerifier(publicSuffixMatcherCopy);
@@ -217,10 +220,10 @@ public class ECFHttpClientFactory implements IHttpClientFactory {
 	private synchronized void track(CloseableHttpClient client) {
 		clearCollectedClients();
 		if (collectedClients == null) {
-			collectedClients = new ReferenceQueue<CloseableHttpClient>();
-			trackedClients = new LinkedList<WeakReference<CloseableHttpClient>>();
+			collectedClients = new ReferenceQueue<>();
+			trackedClients = new LinkedList<>();
 		}
-		trackedClients.add(new WeakReference<CloseableHttpClient>(client, collectedClients));
+		trackedClients.add(new WeakReference<>(client, collectedClients));
 	}
 
 	private synchronized void clearCollectedClients() {
@@ -232,6 +235,7 @@ public class ECFHttpClientFactory implements IHttpClientFactory {
 		}
 	}
 
+	@SuppressWarnings("resource") // clients are closed here, references are weak
 	public synchronized void close() {
 		if (trackedClients != null) {
 			for (WeakReference<CloseableHttpClient> clientRef : trackedClients) {
@@ -259,7 +263,7 @@ public class ECFHttpClientFactory implements IHttpClientFactory {
 		if (TextUtils.isBlank(s)) {
 			return null;
 		}
-		return s.split(" *, *");
+		return s.split(" *, *"); //$NON-NLS-1$
 	}
 
 	public static CredentialsProvider modifyCredentialsProvider(CredentialsProvider credentialsProvider) {

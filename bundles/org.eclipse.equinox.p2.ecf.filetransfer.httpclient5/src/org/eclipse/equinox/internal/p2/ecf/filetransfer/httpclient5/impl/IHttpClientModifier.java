@@ -18,7 +18,6 @@ import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.protocol.HttpClientContext;
 import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
 
-@SuppressWarnings("restriction")
 public interface IHttpClientModifier {
 	HttpClientBuilder modifyClient(HttpClientBuilder builder);
 

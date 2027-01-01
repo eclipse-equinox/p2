@@ -83,7 +83,6 @@ import org.eclipse.equinox.internal.p2.ecf.filetransfer.provider.util.JREProxyHe
 import org.eclipse.equinox.internal.p2.ecf.filetransfer.provider.util.ProxySetupHelper;
 import org.eclipse.osgi.util.NLS;
 
-@SuppressWarnings("restriction")
 public class HttpClientRetrieveFileTransfer extends AbstractRetrieveFileTransfer {
 
 	private static final String USERNAME_PREFIX = Messages.HttpClientRetrieveFileTransfer_Username_Prefix;
@@ -389,7 +388,7 @@ public class HttpClientRetrieveFileTransfer extends AbstractRetrieveFileTransfer
 		long lastModified = 0;
 		if (lastModifiedString != null) {
 			try {
-				lastModified = DateUtils.parseDate(lastModifiedString).getTime();
+				lastModified = DateUtils.parseStandardDate(lastModifiedString).toEpochMilli();
 			} catch (Exception e) {
 				throw new IOException(Messages.HttpClientRetrieveFileTransfer_EXCEPITION_INVALID_LAST_MODIFIED_FROM_SERVER);
 			}
@@ -438,9 +437,13 @@ public class HttpClientRetrieveFileTransfer extends AbstractRetrieveFileTransfer
 
 		@Override
 		protected boolean allowNTLMAuthentication() {
-			return ECFHttpClientFactory.getNTLMProxyHandler(httpContext).allowNTLMAuthentication(getOptions());
+			return ECFHttpClientFactory.getNTLMProxyHandler(httpContext).allowNTLMAuthentication(getRequestOptions());
 		}
 
+	}
+
+	Map<?, ?> getRequestOptions() {
+		return getOptions();
 	}
 
 	Proxy getProxy() {
@@ -532,6 +535,7 @@ public class HttpClientRetrieveFileTransfer extends AbstractRetrieveFileTransfer
 	 * @see org.eclipse.equinox.internal.p2.ecf.filetransfer.provider.retrieve.AbstractRetrieveFileTransfer#openStreams()
 	 */
 	@Override
+	@SuppressWarnings("deprecation")
 	protected void openStreams() throws IncomingFileTransferException {
 
 		Trace.entering(Activator.PLUGIN_ID, DebugOptions.METHODS_ENTERING, this.getClass(), "openStreams"); //$NON-NLS-1$
@@ -617,7 +621,7 @@ public class HttpClientRetrieveFileTransfer extends AbstractRetrieveFileTransfer
 			} else {
 				HttpEntity httpResponseEntity = httpResponse.getEntity();
 				if (httpResponseEntity != null) {
-					Trace.trace(Activator.PLUGIN_ID, EntityUtils.toString(httpResponseEntity));
+					Trace.trace(Activator.PLUGIN_ID, EntityUtils.toString(httpResponseEntity, Integer.MAX_VALUE));
 				}
 				throw new IncomingFileTransferException(NLS.bind(Messages.HttpClientRetrieveFileTransfer_ERROR_GENERAL_RESPONSE_CODE, Integer.valueOf(code)), code);
 			}
@@ -642,7 +646,7 @@ public class HttpClientRetrieveFileTransfer extends AbstractRetrieveFileTransfer
 		Header[] headers = httpResponse.getHeaders();
 		Map<String, String> result = null;
 		if (headers != null && headers.length > 0) {
-			result = new HashMap<String, String>();
+			result = new HashMap<>();
 			for (Header header : headers) {
 				String name = header.getName();
 				String val = header.getValue();
@@ -936,10 +940,11 @@ public class HttpClientRetrieveFileTransfer extends AbstractRetrieveFileTransfer
 	protected void fireConnectStartEvent() {
 		Trace.entering(Activator.PLUGIN_ID, DebugOptions.METHODS_ENTERING, this.getClass(), "fireConnectStartEvent"); //$NON-NLS-1$
 		// TODO: should the following be in super.fireReceiveStartEvent();
+		final IFileID fileID = remoteFileID;
 		listener.handleTransferEvent(new IFileTransferConnectStartEvent() {
 			@Override
 			public IFileID getFileID() {
-				return remoteFileID;
+				return fileID;
 			}
 
 			@Override
@@ -998,6 +1003,7 @@ public class HttpClientRetrieveFileTransfer extends AbstractRetrieveFileTransfer
 		}
 	};
 
+	@SuppressWarnings("deprecation")
 	private IStatus performConnect(IProgressMonitor monitor) {
 		// there might be more ticks in the future perhaps for
 		// connect socket, certificate validation, send request, authenticate,
