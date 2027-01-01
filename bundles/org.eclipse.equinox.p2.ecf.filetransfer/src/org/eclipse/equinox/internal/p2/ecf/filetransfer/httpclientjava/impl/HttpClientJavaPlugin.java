@@ -28,10 +28,10 @@ import java.util.List;
 
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.Status;
+import org.eclipse.equinox.internal.p2.core.helpers.LogHelper;
 import org.eclipse.equinox.internal.p2.ecf.filetransfer.core.security.DefaultSSLContextFactory;
 import org.eclipse.equinox.internal.p2.ecf.filetransfer.core.security.SSLContextFactory;
 import org.eclipse.equinox.internal.p2.ecf.filetransfer.core.util.ECFRuntimeException;
-import org.eclipse.equinox.internal.p2.ecf.filetransfer.core.util.LogHelper;
 import org.eclipse.equinox.internal.p2.ecf.filetransfer.core.util.Trace;
 import org.eclipse.equinox.internal.p2.ecf.filetransfer.service.IRemoteFileSystemBrowser;
 import org.eclipse.equinox.internal.p2.ecf.filetransfer.service.IRetrieveFileTransfer;
@@ -41,8 +41,6 @@ import org.osgi.framework.BundleContext;
 import org.osgi.framework.Constants;
 import org.osgi.framework.InvalidSyntaxException;
 import org.osgi.framework.ServiceReference;
-import org.osgi.service.log.LogService;
-import org.osgi.service.log.Logger;
 import org.osgi.util.tracker.ServiceTracker;
 import org.osgi.util.tracker.ServiceTrackerCustomizer;
 
@@ -116,8 +114,6 @@ public class HttpClientJavaPlugin {
 	private static HttpClientJavaPlugin plugin;
 	private BundleContext context = null;
 
-	private ServiceTracker<LogService, LogService> logServiceTracker = null;
-
 	private ServiceTracker<SSLContextFactory, SSLContextFactory> sslContextFactoryTracker;
 
 	private ServiceTracker<INTLMProxyHandler, INTLMProxyHandler> ntlmProxyHandlerTracker;
@@ -155,10 +151,6 @@ public class HttpClientJavaPlugin {
 			sslContextFactoryTracker.close();
 		}
 
-		if (logServiceTracker != null) {
-			logServiceTracker.close();
-		}
-
 		if (ntlmProxyHandlerTracker != null) {
 			ntlmProxyHandlerTracker.close();
 		}
@@ -178,14 +170,6 @@ public class HttpClientJavaPlugin {
 		return plugin;
 	}
 
-	private synchronized LogService getLogService() {
-		if (logServiceTracker == null) {
-			logServiceTracker = new ServiceTracker<>(this.context, LogService.class, null);
-			logServiceTracker.open();
-		}
-		return logServiceTracker.getService();
-	}
-
 	public boolean isUseSharedClient() {
 		return useSharedClient;
 	}
@@ -198,23 +182,7 @@ public class HttpClientJavaPlugin {
 	}
 
 	public void log(IStatus status) {
-		LogService logService = getLogService();
-		if (logService != null) {
-			Logger logger = logService.getLogger((String) null);
-			int code = status.getSeverity();
-			String message = LogHelper.getLogMessage(status);
-			Throwable e = status.getException();
-			switch (code) {
-			case IStatus.ERROR:
-				if (logger.isErrorEnabled()) logger.error(message,e);
-				break;
-			case IStatus.WARNING:
-				if (logger.isWarnEnabled()) logger.warn(message,e);
-				break;
-			default:
-				if (logger.isInfoEnabled()) logger.warn(message,e);
-			}
-		}
+		LogHelper.log(status);
 	}
 
 	/**
