@@ -25,10 +25,10 @@ import org.apache.hc.client5.http.classic.HttpClient;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.Status;
+import org.eclipse.equinox.internal.p2.core.helpers.LogHelper;
 import org.eclipse.equinox.internal.p2.ecf.filetransfer.core.security.DefaultSSLContextFactory;
 import org.eclipse.equinox.internal.p2.ecf.filetransfer.core.security.SSLContextFactory;
 import org.eclipse.equinox.internal.p2.ecf.filetransfer.core.util.ECFRuntimeException;
-import org.eclipse.equinox.internal.p2.ecf.filetransfer.core.util.LogHelper;
 import org.eclipse.equinox.internal.p2.ecf.filetransfer.core.util.Trace;
 import org.eclipse.equinox.internal.p2.ecf.filetransfer.service.IRemoteFileSystemBrowser;
 import org.eclipse.equinox.internal.p2.ecf.filetransfer.service.IRetrieveFileTransfer;
@@ -39,14 +39,12 @@ import org.osgi.framework.BundleContext;
 import org.osgi.framework.Constants;
 import org.osgi.framework.InvalidSyntaxException;
 import org.osgi.framework.ServiceReference;
-import org.osgi.service.log.LogService;
 import org.osgi.util.tracker.ServiceTracker;
 import org.osgi.util.tracker.ServiceTrackerCustomizer;
 
 /**
  * The activator class controls the plug-in life cycle
  */
-@SuppressWarnings("restriction")
 public class Activator implements BundleActivator {
 
 	private static final class ScopedHttpClientCustomizer implements ServiceTrackerCustomizer<HttpClient, CloseableHttpClient> {
@@ -71,14 +69,14 @@ public class Activator implements BundleActivator {
 			return null;
 		}
 
-		private boolean hasScope(ServiceReference<HttpClient> reference, String neededScope) {
+		private boolean hasScope(ServiceReference<HttpClient> reference, String requiredScope) {
 			Object scopeProperty = reference.getProperty("http.client.scope"); //$NON-NLS-1$
 			if (scopeProperty == null || !(scopeProperty instanceof String)) {
 				return false;
 			}
 			String[] scopes = ((String) scopeProperty).split("\\s*,\\s*"); //$NON-NLS-1$
 			for (String scope : scopes) {
-				if (neededScope.equals(scope) || (scope.endsWith("*") && neededScope.startsWith(scope.substring(0, scope.length() - 1)))) { //$NON-NLS-1$
+				if (requiredScope.equals(scope) || (scope.endsWith("*") && requiredScope.startsWith(scope.substring(0, scope.length() - 1)))) { //$NON-NLS-1$
 					return true;
 				}
 			}
@@ -111,8 +109,6 @@ public class Activator implements BundleActivator {
 	// The shared instance
 	private static Activator plugin;
 	private BundleContext context = null;
-
-	private ServiceTracker<LogService, LogService> logServiceTracker = null;
 
 	private ServiceTracker<SSLSocketFactory, SSLSocketFactory> sslSocketFactoryTracker;
 
@@ -156,10 +152,6 @@ public class Activator implements BundleActivator {
 			sslContextFactoryTracker.close();
 		}
 
-		if (logServiceTracker != null) {
-			logServiceTracker.close();
-		}
-
 		if (ntlmProxyHandlerTracker != null) {
 			ntlmProxyHandlerTracker.close();
 		}
@@ -179,28 +171,17 @@ public class Activator implements BundleActivator {
 		return plugin;
 	}
 
-	private synchronized LogService getLogService() {
-		if (logServiceTracker == null) {
-			logServiceTracker = new ServiceTracker<LogService, LogService>(this.context, LogService.class, null);
-			logServiceTracker.open();
-		}
-		return logServiceTracker.getService();
-	}
-
 	public boolean isUseSharedClient() {
 		return useSharedClient;
 	}
 
 	public void log(IStatus status) {
-		LogService logService = getLogService();
-		if (logService != null) {
-			logService.log(LogHelper.getLogCode(status), LogHelper.getLogMessage(status), status.getException());
-		}
+		LogHelper.log(status);
 	}
 
 	public synchronized SSLSocketFactory getSSLSocketFactory() {
 		if (sslSocketFactoryTracker == null) {
-			sslSocketFactoryTracker = new ServiceTracker<SSLSocketFactory, SSLSocketFactory>(this.context, SSLSocketFactory.class, null);
+			sslSocketFactoryTracker = new ServiceTracker<>(this.context, SSLSocketFactory.class, null);
 			sslSocketFactoryTracker.open();
 		}
 		SSLSocketFactory service = sslSocketFactoryTracker.getService();
@@ -218,7 +199,7 @@ public class Activator implements BundleActivator {
 
 	public synchronized INTLMProxyHandler getNTLMProxyHandler() {
 		if (ntlmProxyHandlerTracker == null) {
-			ntlmProxyHandlerTracker = new ServiceTracker<INTLMProxyHandler, INTLMProxyHandler>(this.context, INTLMProxyHandler.class, null);
+			ntlmProxyHandlerTracker = new ServiceTracker<>(this.context, INTLMProxyHandler.class, null);
 			ntlmProxyHandlerTracker.open();
 		}
 		INTLMProxyHandler service = ntlmProxyHandlerTracker.getService();
@@ -230,13 +211,13 @@ public class Activator implements BundleActivator {
 
 	public synchronized IHttpClientFactory getHttpClientFactory() {
 		if (httpClientFactoryTracker == null) {
-			httpClientFactoryTracker = new ServiceTracker<IHttpClientFactory, IHttpClientFactory>(this.context, IHttpClientFactory.class, null);
+			httpClientFactoryTracker = new ServiceTracker<>(this.context, IHttpClientFactory.class, null);
 			httpClientFactoryTracker.open();
 		}
 		IHttpClientFactory service = httpClientFactoryTracker.getService();
 		if (service == null) {
 			service = new ECFHttpClientFactory();
-			Dictionary<String, Object> serviceProperties = new Hashtable<String, Object>();
+			Dictionary<String, Object> serviceProperties = new Hashtable<>();
 			serviceProperties.put(Constants.SERVICE_RANKING, Integer.MIN_VALUE);
 			context.registerService(IHttpClientFactory.class, service, serviceProperties);
 		}
@@ -247,7 +228,7 @@ public class Activator implements BundleActivator {
 		CloseableHttpClient service;
 		if (isUseSharedClient()) {
 			if (browseClientTracker == null) {
-				browseClientTracker = new ServiceTracker<HttpClient, CloseableHttpClient>(context, HttpClient.class, new ScopedHttpClientCustomizer(context, IRemoteFileSystemBrowser.class.getName()));
+				browseClientTracker = new ServiceTracker<>(context, HttpClient.class, new ScopedHttpClientCustomizer(context, IRemoteFileSystemBrowser.class.getName()));
 				browseClientTracker.open();
 			}
 			service = browseClientTracker.getService();
@@ -264,7 +245,7 @@ public class Activator implements BundleActivator {
 		CloseableHttpClient service;
 		if (isUseSharedClient()) {
 			if (retrieveClientTracker == null) {
-				retrieveClientTracker = new ServiceTracker<HttpClient, CloseableHttpClient>(context, HttpClient.class, new ScopedHttpClientCustomizer(context, IRetrieveFileTransfer.class.getName()));
+				retrieveClientTracker = new ServiceTracker<>(context, HttpClient.class, new ScopedHttpClientCustomizer(context, IRetrieveFileTransfer.class.getName()));
 				retrieveClientTracker.open();
 			}
 			service = retrieveClientTracker.getService();
@@ -280,7 +261,7 @@ public class Activator implements BundleActivator {
 	private CloseableHttpClient registerHttpClient() {
 		CloseableHttpClient client = getHttpClientFactory().newClient().build();
 
-		Dictionary<String, Object> serviceProperties = new Hashtable<String, Object>();
+		Dictionary<String, Object> serviceProperties = new Hashtable<>();
 		serviceProperties.put(Constants.SERVICE_RANKING, Integer.MIN_VALUE);
 		serviceProperties.put("http.client.scope", "org.eclipse.equinox.internal.p2.ecf.filetransfer.service.*"); //$NON-NLS-1$ //$NON-NLS-2$
 		context.registerService(new String[] {HttpClient.class.getName(), CloseableHttpClient.class.getName()}, client, serviceProperties);
@@ -323,7 +304,7 @@ public class Activator implements BundleActivator {
 			// Can't happen
 			throw new ECFRuntimeException(e);
 		}
-		List<ServiceReference<IHttpClientModifier>> orderedServices = new ArrayList<ServiceReference<IHttpClientModifier>>(serviceReferences);
+		List<ServiceReference<IHttpClientModifier>> orderedServices = new ArrayList<>(serviceReferences);
 		if (orderedServices.size() < 2) {
 			return orderedServices;
 		}

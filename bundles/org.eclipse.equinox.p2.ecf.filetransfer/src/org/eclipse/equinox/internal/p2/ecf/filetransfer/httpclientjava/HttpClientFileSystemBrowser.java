@@ -78,15 +78,14 @@ import org.eclipse.osgi.util.NLS;
 /**
  *
  */
-@SuppressWarnings("restriction")
 public class HttpClientFileSystemBrowser extends AbstractFileSystemBrowser {
 
 	// see https://www.w3.org/Protocols/rfc2616/rfc2616-sec3.html#sec3.3
 	// per RFC there are three different formats:
 	private static final List<ThreadLocal<DateFormat>> DATE_PATTERNS = List.of(//
-			ThreadLocal.withInitial(() -> new SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss zzz", Locale.ENGLISH)), // RFC 1123
-			ThreadLocal.withInitial(() -> new SimpleDateFormat("EEE, dd-MMM-yy HH:mm:ss zzz", Locale.ENGLISH)), // RFC 1036
-			ThreadLocal.withInitial(() -> new SimpleDateFormat("EEE MMMd HH:mm:ss yyyy", Locale.ENGLISH)) // ANSI C's asctime() format
+			ThreadLocal.withInitial(() -> new SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss zzz", Locale.ENGLISH)), // RFC 1123 //$NON-NLS-1$
+			ThreadLocal.withInitial(() -> new SimpleDateFormat("EEE, dd-MMM-yy HH:mm:ss zzz", Locale.ENGLISH)), // RFC 1036 //$NON-NLS-1$
+			ThreadLocal.withInitial(() -> new SimpleDateFormat("EEE MMMd HH:mm:ss yyyy", Locale.ENGLISH)) // ANSI C's asctime() format //$NON-NLS-1$
 	);
 
 	public static final String LAST_MODIFIED_HEADER = "Last-Modified"; //$NON-NLS-1$
@@ -239,7 +238,7 @@ public class HttpClientFileSystemBrowser extends AbstractFileSystemBrowser {
 				.newRequestConfig(httpContext, null);
 		requestConfigBuilder.timeout(Duration.ofMillis(DEFAULT_CONNECTION_TIMEOUT));
 		requestConfigBuilder.uri(new URI(urlString));
-		requestConfigBuilder.method("HEAD", BodyPublishers.noBody());
+		requestConfigBuilder.method("HEAD", BodyPublishers.noBody()); //$NON-NLS-1$
 		setupProxies();
 
 		// setup authentication
@@ -249,7 +248,7 @@ public class HttpClientFileSystemBrowser extends AbstractFileSystemBrowser {
 		// set max-age for cache control to 0 for bug
 		// https://bugs.eclipse.org/bugs/show_bug.cgi?id=249990
 		// fix the fix for bug 249990 with bug 410813
-		requestConfigBuilder.header(CACHE_CONTROL_HEADER, "max-age=" + maxAge);
+		requestConfigBuilder.header(CACHE_CONTROL_HEADER, "max-age=" + maxAge); //$NON-NLS-1$
 		
 		// Add Basic Authentication to request config builder
 		setupBasicAuthentication(requestConfigBuilder);
@@ -316,13 +315,13 @@ public class HttpClientFileSystemBrowser extends AbstractFileSystemBrowser {
 
 	private void setupBasicAuthentication(Builder requestConfigBuilder) {
 		if (username != null) {
-			byte[] credentials = Base64.getEncoder().encode((username + ":" + password).getBytes(StandardCharsets.UTF_8));
-			requestConfigBuilder.header("Authorization", "Basic " + new String(credentials, StandardCharsets.UTF_8));
+			byte[] credentials = Base64.getEncoder().encode((username + ":" + password).getBytes(StandardCharsets.UTF_8)); //$NON-NLS-1$
+			requestConfigBuilder.header("Authorization", "Basic " + new String(credentials, StandardCharsets.UTF_8)); //$NON-NLS-1$ //$NON-NLS-2$
 		}
 	}
 
-	private INTLMProxyHandler getNTLMProxyHandler(IHttpClientContext httpContext) {
-		Object value = httpContext.getAttribute(ECFHttpClientFactory.NTLM_PROXY_HANDLER_ATTR);
+	private INTLMProxyHandler getNTLMProxyHandler(IHttpClientContext context) {
+		Object value = context.getAttribute(ECFHttpClientFactory.NTLM_PROXY_HANDLER_ATTR);
 		if (value instanceof INTLMProxyHandler) {
 			return (INTLMProxyHandler) value;
 		}
@@ -334,7 +333,7 @@ public class HttpClientFileSystemBrowser extends AbstractFileSystemBrowser {
 		if (lastModifiedHeader == null)
 			return 0L;
 		// first check if there are any quotes around and remove them
-		if (lastModifiedHeader.length() > 1 && lastModifiedHeader.startsWith("'") && lastModifiedHeader.endsWith("'")) {
+		if (lastModifiedHeader.length() > 1 && lastModifiedHeader.startsWith("'") && lastModifiedHeader.endsWith("'")) { //$NON-NLS-1$ //$NON-NLS-2$
 			lastModifiedHeader = lastModifiedHeader.substring(1, lastModifiedHeader.length() - 1);
 		}
 		// no check all date formats

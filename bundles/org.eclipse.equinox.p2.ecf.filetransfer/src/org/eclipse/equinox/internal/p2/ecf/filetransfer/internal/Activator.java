@@ -15,14 +15,13 @@ package org.eclipse.equinox.internal.p2.ecf.filetransfer.internal;
 import java.util.*;
 import org.eclipse.core.net.proxy.IProxyService;
 import org.eclipse.core.runtime.*;
-import org.eclipse.equinox.internal.p2.ecf.filetransfer.core.util.LogHelper;
+import org.eclipse.equinox.internal.p2.core.helpers.LogHelper;
 import org.eclipse.equinox.internal.p2.ecf.filetransfer.httpclientjava.impl.HttpClientJavaPlugin;
 import org.eclipse.equinox.internal.p2.ecf.filetransfer.provider.IFileTransferProtocolToFactoryMapper;
 import org.eclipse.equinox.internal.p2.ecf.filetransfer.service.*;
 import org.eclipse.osgi.service.debug.DebugOptions;
 import org.eclipse.osgi.util.NLS;
 import org.osgi.framework.*;
-import org.osgi.service.log.LogService;
 import org.osgi.util.tracker.ServiceTracker;
 import org.osgi.util.tracker.ServiceTrackerCustomizer;
 
@@ -54,8 +53,6 @@ public class Activator implements BundleActivator, IFileTransferProtocolToFactor
 
 	private BundleContext context = null;
 
-	private ServiceTracker<LogService, LogService> logServiceTracker = null;
-
 	private ServiceTracker<DebugOptions, DebugOptions> debugOptionsTracker = null;
 
 	private ServiceTracker<IAdapterManager, IAdapterManager> adapterManagerTracker = null;
@@ -74,18 +71,6 @@ public class Activator implements BundleActivator, IFileTransferProtocolToFactor
 
 	public Activator() {
 		//
-	}
-
-	protected LogService getLogService() {
-		synchronized (this) {
-			if (this.context == null)
-				return null;
-			if (logServiceTracker == null) {
-				logServiceTracker = new ServiceTracker<>(this.context, LogService.class, null);
-				logServiceTracker.open();
-			}
-			return logServiceTracker.getService();
-		}
 	}
 
 	public synchronized DebugOptions getDebugOptions() {
@@ -136,10 +121,7 @@ public class Activator implements BundleActivator, IFileTransferProtocolToFactor
 	}
 
 	public void log(IStatus status) {
-		final LogService logService = getLogService();
-		if (logService != null) {
-			logService.log(LogHelper.getLogCode(status), LogHelper.getLogMessage(status), status.getException());
-		}
+		LogHelper.log(status);
 	}
 
 	public BundleContext getBundleContext() {
@@ -215,10 +197,6 @@ public class Activator implements BundleActivator, IFileTransferProtocolToFactor
 			if (debugOptionsTracker != null) {
 				debugOptionsTracker.close();
 				debugOptionsTracker = null;
-			}
-			if (logServiceTracker != null) {
-				logServiceTracker.close();
-				logServiceTracker = null;
 			}
 			this.context = null;
 		}

@@ -45,6 +45,7 @@ public class URLRemoteFile implements IRemoteFile {
 	/* (non-Javadoc)
 	 * @see org.eclipse.equinox.internal.p2.ecf.filetransfer.IRemoteFile#getID()
 	 */
+	@Override
 	public IFileID getID() {
 		return fileID;
 	}
@@ -52,21 +53,26 @@ public class URLRemoteFile implements IRemoteFile {
 	/* (non-Javadoc)
 	 * @see org.eclipse.equinox.internal.p2.ecf.filetransfer.IRemoteFile#getInfo()
 	 */
+	@Override
 	public IRemoteFileInfo getInfo() {
 		return new IRemoteFileInfo() {
 
+			@Override
 			public IRemoteFileAttributes getAttributes() {
 				return remoteFileAttributes;
 			}
 
+			@Override
 			public long getLastModified() {
 				return lastModified;
 			}
 
+			@Override
 			public long getLength() {
 				return fileLength;
 			}
 
+			@Override
 			public String getName() {
 				URL url;
 				String result = null;
@@ -83,6 +89,7 @@ public class URLRemoteFile implements IRemoteFile {
 				}
 			}
 
+			@Override
 			public boolean isDirectory() {
 				try {
 					return fileID.getURL().toString().endsWith("/"); //$NON-NLS-1$
@@ -91,14 +98,17 @@ public class URLRemoteFile implements IRemoteFile {
 				}
 			}
 
+			@Override
 			public void setAttributes(IRemoteFileAttributes attributes) {
 				// Not supported
 			}
 
+			@Override
 			public void setLastModified(long time) {
 				// not supported
 			}
 
+			@Override
 			public void setName(String name) {
 				// not supported
 			}
@@ -108,6 +118,7 @@ public class URLRemoteFile implements IRemoteFile {
 	/* (non-Javadoc)
 	 * @see org.eclipse.core.runtime.IAdaptable#getAdapter(java.lang.Class)
 	 */
+	@Override
 	public <T> T getAdapter(Class<T> adapter) {
 		if (adapter == null)
 			return null;
@@ -116,12 +127,13 @@ public class URLRemoteFile implements IRemoteFile {
 		IAdapterManager adapterManager = Activator.getDefault().getAdapterManager();
 		if (adapterManager == null)
 			return null;
-		return (T) adapterManager.loadAdapter(this, adapter.getName());
+		return adapter.cast(adapterManager.loadAdapter(this, adapter.getName()));
 	}
 
 	/* (non-Javadoc)
 	 * @see java.lang.Object#toString()
 	 */
+	@Override
 	public String toString() {
 		StringBuilder buf = new StringBuilder("URLRemoteFile["); //$NON-NLS-1$
 		buf.append("id=").append(getID()).append(";"); //$NON-NLS-1$//$NON-NLS-2$

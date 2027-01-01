@@ -110,7 +110,7 @@ public interface IRetrieveFileTransferContainerAdapter extends IAdaptable {
 	 *             if the provider is not connected or is not in the correct
 	 *             state for initiating file transfer
 	 */
-	public void sendRetrieveRequest(IFileID remoteFileID, IFileTransferListener transferListener, Map options) throws IncomingFileTransferException;
+	public void sendRetrieveRequest(IFileID remoteFileID, IFileTransferListener transferListener, Map<?, ?> options) throws IncomingFileTransferException;
 
 	/**
 	 * Send request for transfer of a remote file to local file storage. This
@@ -159,7 +159,7 @@ public interface IRetrieveFileTransferContainerAdapter extends IAdaptable {
 	 *             if the provider is not connected or is not in the correct
 	 *             state for initiating file transfer
 	 */
-	public void sendRetrieveRequest(IFileID remoteFileID, IFileRangeSpecification rangeSpecification, IFileTransferListener transferListener, Map options) throws IncomingFileTransferException;
+	public void sendRetrieveRequest(IFileID remoteFileID, IFileRangeSpecification rangeSpecification, IFileTransferListener transferListener, Map<?, ?> options) throws IncomingFileTransferException;
 
 	/**
 	 * Get namespace to be used for creation of remoteFileID for retrieve

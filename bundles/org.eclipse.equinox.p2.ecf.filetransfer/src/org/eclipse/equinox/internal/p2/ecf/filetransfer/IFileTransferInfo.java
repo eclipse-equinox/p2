@@ -45,7 +45,7 @@ public interface IFileTransferInfo extends IAdaptable {
 	 * @return Map of properties associated with this file transfer info. Will
 	 *         not return <code>null</code>.
 	 */
-	public Map getProperties();
+	public Map<?, ?> getProperties();
 
 	/**
 	 * Get any description associated with this file transfer info.

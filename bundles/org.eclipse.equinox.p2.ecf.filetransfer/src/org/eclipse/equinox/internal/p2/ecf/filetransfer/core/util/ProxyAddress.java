@@ -49,6 +49,7 @@ public class ProxyAddress implements Serializable {
 	 * 
 	 * @see java.lang.Object#equals(java.lang.Object)
 	 */
+	@Override
 	public boolean equals(Object obj) {
 		if (obj == null || this.hostname == null)
 			return false;
@@ -63,6 +64,7 @@ public class ProxyAddress implements Serializable {
 	 * 
 	 * @see java.lang.Object#hashCode()
 	 */
+	@Override
 	public int hashCode() {
 		if (this.hostname == null)
 			return super.hashCode();

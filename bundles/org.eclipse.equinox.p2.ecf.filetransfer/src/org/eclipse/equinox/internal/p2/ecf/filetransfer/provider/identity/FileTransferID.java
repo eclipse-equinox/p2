@@ -46,15 +46,17 @@ public class FileTransferID extends BaseID implements IFileID {
 		this.fileURI = uri;
 	}
 
+	@Override
 	protected int namespaceCompareTo(BaseID o) {
 		if (o == null)
 			return 1;
 		if (!(o instanceof FileTransferID))
 			return 1;
 
-		return (fileURI != null) ? fileURI.compareTo(((FileTransferID) o).fileURI) : fileURL.toExternalForm().compareTo(((FileTransferID) o).toExternalForm());
+		return (fileURI != null) ? fileURI.compareTo(((FileTransferID) o).fileURI) : fileURL.toExternalForm().compareTo(o.toExternalForm());
 	}
 
+	@Override
 	protected boolean namespaceEquals(BaseID o) {
 		if (o == null)
 			return false;
@@ -64,18 +66,22 @@ public class FileTransferID extends BaseID implements IFileID {
 		return (fileURI != null) ? fileURI.equals(((FileTransferID) o).fileURI) : fileURL.equals(((FileTransferID) o).fileURL);
 	}
 
+	@Override
 	protected String namespaceGetName() {
 		return (fileURI != null) ? fileURI.toASCIIString() : fileURL.toExternalForm();
 	}
 
+	@Override
 	protected int namespaceHashCode() {
 		return (fileURI != null) ? fileURI.hashCode() : this.fileURL.hashCode();
 	}
 
+	@Override
 	public String getFilename() {
 		return getFileNameOnly();
 	}
 
+	@Override
 	public URL getURL() throws MalformedURLException {
 		return (fileURI != null) ? fileURI.toURL() : fileURL;
 	}
@@ -85,6 +91,7 @@ public class FileTransferID extends BaseID implements IFileID {
 		return (path == null) ? null : path.substring(path.lastIndexOf("/") + 1); //$NON-NLS-1$;
 	}
 
+	@Override
 	public String toString() {
 		final StringBuffer b = new StringBuffer("FileTransferID["); //$NON-NLS-1$
 		b.append(toExternalForm());
@@ -95,6 +102,7 @@ public class FileTransferID extends BaseID implements IFileID {
 	/**
 	 * @since 3.2
 	 */
+	@Override
 	public URI getURI() throws URISyntaxException {
 		return (fileURI != null) ? fileURI : new URI(fileURL.toExternalForm());
 	}

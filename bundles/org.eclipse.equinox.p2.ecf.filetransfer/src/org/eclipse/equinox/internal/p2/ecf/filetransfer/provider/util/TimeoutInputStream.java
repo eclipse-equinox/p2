@@ -75,6 +75,7 @@ public class TimeoutInputStream extends FilterInputStream {
 		this.closeTimeout = closeTimeout;
 		this.iobuffer = new byte[bufferSize];
 		thread = new Thread(new Runnable() {
+			@Override
 			public void run() {
 				runThread();
 			}
@@ -99,6 +100,7 @@ public class TimeoutInputStream extends FilterInputStream {
 	 * @throws IOException
 	 *             if an i/o error occurs
 	 */
+	@Override
 	public void close() throws IOException {
 		Thread oldThread;
 		synchronized (this) {
@@ -130,6 +132,7 @@ public class TimeoutInputStream extends FilterInputStream {
 	 * @throws IOException
 	 *             if an i/o error occurs
 	 */
+	@Override
 	public synchronized int available() throws IOException {
 		if (length == 0)
 			checkError();
@@ -145,6 +148,7 @@ public class TimeoutInputStream extends FilterInputStream {
 	 * @throws IOException
 	 *             if an i/o error occurs
 	 */
+	@Override
 	public synchronized int read() throws IOException {
 		if (!syncFill())
 			return -1; // EOF reached
@@ -165,6 +169,7 @@ public class TimeoutInputStream extends FilterInputStream {
 	 * @throws IOException
 	 *             if an i/o error occurs
 	 */
+	@Override
 	public synchronized int read(byte[] buffer, int off, int len) throws IOException {
 		if (!syncFill())
 			return -1; // EOF reached
@@ -190,6 +195,7 @@ public class TimeoutInputStream extends FilterInputStream {
 	 * @throws IOException
 	 *             if an i/o error occurs
 	 */
+	@Override
 	public synchronized long skip(long count) throws IOException {
 		long amount = 0;
 		try {
@@ -214,6 +220,7 @@ public class TimeoutInputStream extends FilterInputStream {
 	 * Mark is not supported by the wrapper even if the underlying stream does,
 	 * returns false.
 	 */
+	@Override
 	public boolean markSupported() {
 		return false;
 	}

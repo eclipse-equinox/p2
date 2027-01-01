@@ -24,7 +24,6 @@ import java.net.URLConnection;
 import java.security.NoSuchAlgorithmException;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import javax.net.ssl.SSLContext;
@@ -90,6 +89,7 @@ public class UrlConnectionRetrieveFileTransfer extends AbstractRetrieveFileTrans
 	 * org.eclipse.equinox.internal.p2.ecf.filetransfer.provider.retrieve.AbstractRetrieveFileTransfer
 	 * #getRemoteFileName()
 	 */
+	@Override
 	public String getRemoteFileName() {
 		return remoteFileName;
 	}
@@ -131,16 +131,13 @@ public class UrlConnectionRetrieveFileTransfer extends AbstractRetrieveFileTrans
 	}
 
 	private void setRequestHeaderValuesFromOptions() {
-		Map localOptions = getOptions();
+		Map<?, ?> localOptions = getOptions();
 		if (localOptions != null) {
 			Object o = localOptions.get(IRetrieveFileTransferOptions.REQUEST_HEADERS);
-			if (o != null && o instanceof Map) {
-				Map requestHeaders = (Map) o;
-				for (Iterator i = requestHeaders.keySet().iterator(); i.hasNext();) {
-					Object n = i.next();
-					Object v = requestHeaders.get(n);
-					if (n != null && n instanceof String && v != null && v instanceof String)
-						urlConnection.addRequestProperty((String) n, (String) v);
+			if (o instanceof Map<?, ?> requestHeaders) {
+				for (Map.Entry<?, ?> entry : requestHeaders.entrySet()) {
+					if (entry.getKey() instanceof String n && entry.getValue() instanceof String v)
+						urlConnection.addRequestProperty(n, v);
 				}
 			}
 		}
@@ -261,6 +258,7 @@ public class UrlConnectionRetrieveFileTransfer extends AbstractRetrieveFileTrans
 	 * @param proxy2
 	 *            the ECF proxy to setup
 	 */
+	@Override
 	protected void setupProxy(final Proxy proxy2) {
 		proxyHelper.setupProxy(proxy2);
 	}
@@ -290,6 +288,7 @@ public class UrlConnectionRetrieveFileTransfer extends AbstractRetrieveFileTrans
 		 * 
 		 * @see java.net.Authenticator#getPasswordAuthentication()
 		 */
+		@Override
 		protected PasswordAuthentication getPasswordAuthentication() {
 			return new PasswordAuthentication(username, password.toCharArray());
 		}
@@ -302,6 +301,7 @@ public class UrlConnectionRetrieveFileTransfer extends AbstractRetrieveFileTrans
 	 * setConnectContextForAuthentication
 	 * (org.eclipse.equinox.internal.p2.ecf.filetransfer.core.security.IConnectContext)
 	 */
+	@Override
 	public void setConnectContextForAuthentication(IConnectContext connectContext) {
 		super.setConnectContextForAuthentication(connectContext);
 		this.username = null;
@@ -315,6 +315,7 @@ public class UrlConnectionRetrieveFileTransfer extends AbstractRetrieveFileTrans
 	 * org.eclipse.equinox.internal.p2.ecf.filetransfer.provider.retrieve.AbstractRetrieveFileTransfer
 	 * #openStreams()
 	 */
+	@Override
 	protected void openStreams() throws IncomingFileTransferException {
 		int code = -1;
 		try {
@@ -353,21 +354,21 @@ public class UrlConnectionRetrieveFileTransfer extends AbstractRetrieveFileTrans
 		}
 	}
 
-	private Map getResponseHeaders() {
+	private Map<String, ?> getResponseHeaders() {
 		if (responseHeaders != null)
 			return responseHeaders;
 		if (urlConnection == null)
 			return null;
-		Map headerFields = urlConnection.getHeaderFields();
+		Map<String, List<String>> headerFields = urlConnection.getHeaderFields();
 		if (headerFields == null)
 			return null;
-		Map result = new HashMap();
-		for (Iterator i = headerFields.keySet().iterator(); i.hasNext();) {
-			String name = (String) i.next();
-			List listValue = (List) headerFields.get(name);
+		Map<String, String> result = new HashMap<>();
+		for (Map.Entry<String, List<String>> entry : headerFields.entrySet()) {
+			String name = entry.getKey();
+			List<String> listValue = entry.getValue();
 			String val = null;
 			if (listValue != null && listValue.size() > 0) {
-				val = (String) ((listValue.size() > 1) ? listValue.get(listValue.size() - 1) : listValue.get(0));
+				val = (listValue.size() > 1) ? listValue.get(listValue.size() - 1) : listValue.get(0);
 			}
 			if (name != null && val != null)
 				result.put(name, val);
@@ -382,6 +383,7 @@ public class UrlConnectionRetrieveFileTransfer extends AbstractRetrieveFileTrans
 	 * org.eclipse.equinox.internal.p2.ecf.filetransfer.provider.retrieve.AbstractRetrieveFileTransfer
 	 * #hardClose()
 	 */
+	@Override
 	protected void hardClose() {
 		super.hardClose();
 		urlConnection = null;
@@ -399,6 +401,7 @@ public class UrlConnectionRetrieveFileTransfer extends AbstractRetrieveFileTrans
 	 * org.eclipse.equinox.internal.p2.ecf.filetransfer.provider.retrieve.AbstractRetrieveFileTransfer
 	 * #doPause()
 	 */
+	@Override
 	protected boolean doPause() {
 		if (isPaused() || !isConnected() || isDone())
 			return false;
@@ -413,6 +416,7 @@ public class UrlConnectionRetrieveFileTransfer extends AbstractRetrieveFileTrans
 	 * org.eclipse.equinox.internal.p2.ecf.filetransfer.provider.retrieve.AbstractRetrieveFileTransfer
 	 * #doResume()
 	 */
+	@Override
 	protected boolean doResume() {
 		if (!isPaused() || isConnected())
 			return false;
@@ -426,6 +430,7 @@ public class UrlConnectionRetrieveFileTransfer extends AbstractRetrieveFileTrans
 	 * org.eclipse.equinox.internal.p2.ecf.filetransfer.provider.retrieve.AbstractRetrieveFileTransfer
 	 * #getAdapter(java.lang.Class)
 	 */
+	@Override
 	public <T> T getAdapter(Class<T> adapter) {
 		if (adapter == null)
 			return null;
@@ -436,7 +441,7 @@ public class UrlConnectionRetrieveFileTransfer extends AbstractRetrieveFileTrans
 
 	protected String getConnectTimeout() {
 		String result = DEFAULT_CONNECT_TIMEOUT;
-		Map localOptions = getOptions();
+		Map<?, ?> localOptions = getOptions();
 		if (localOptions != null) {
 			// See if the connect timeout option is present, if so set
 			Object o = localOptions.get(IRetrieveFileTransferOptions.CONNECT_TIMEOUT);
@@ -529,6 +534,7 @@ public class UrlConnectionRetrieveFileTransfer extends AbstractRetrieveFileTrans
 
 		static Compression GZIP = new Compression("gzip"); //$NON-NLS-1$
 
+		@Override
 		public String toString() {
 			return type;
 		}

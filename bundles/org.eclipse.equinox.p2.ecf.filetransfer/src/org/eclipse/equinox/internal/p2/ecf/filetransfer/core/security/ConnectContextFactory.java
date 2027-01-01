@@ -34,6 +34,7 @@ public class ConnectContextFactory {
 	 */
 	public static IConnectContext createUsernamePasswordConnectContext(final String username, final Object password) {
 		return new IConnectContext() {
+			@Override
 			public CallbackHandler getCallbackHandler() {
 				return new CallbackHandler() {
 					/**
@@ -41,6 +42,7 @@ public class ConnectContextFactory {
 					 * @throws IOException not thrown by this implementation.
 					 * @throws UnsupportedCallbackException not thrown by this implementation.
 					 */
+					@Override
 					public void handle(Callback[] callbacks) throws IOException, UnsupportedCallbackException {
 						if (callbacks == null)
 							return;
@@ -75,6 +77,7 @@ public class ConnectContextFactory {
 	 */
 	public static IConnectContext createPasswordConnectContext(final String password) {
 		return new IConnectContext() {
+			@Override
 			public CallbackHandler getCallbackHandler() {
 				return new CallbackHandler() {
 					/**
@@ -82,6 +85,7 @@ public class ConnectContextFactory {
 					 * @throws IOException not thrown by this implementation.
 					 * @throws UnsupportedCallbackException not thrown by this implementation.
 					 */
+					@Override
 					public void handle(Callback[] callbacks) throws IOException, UnsupportedCallbackException {
 						if (callbacks == null)
 							return;

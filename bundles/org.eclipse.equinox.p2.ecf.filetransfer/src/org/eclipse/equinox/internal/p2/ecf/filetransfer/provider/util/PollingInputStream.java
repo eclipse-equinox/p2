@@ -100,6 +100,7 @@ public class PollingInputStream extends FilterInputStream {
 	 * @throws InterruptedIOException
 	 *             if the underlying operation times out numAttempts times
 	 */
+	@Override
 	public void close() throws InterruptedIOException {
 		int attempts = 0;
 		try {
@@ -147,6 +148,7 @@ public class PollingInputStream extends FilterInputStream {
 	 * @throws IOException
 	 *             if an i/o error occurs
 	 */
+	@Override
 	public int read() throws IOException {
 		int attempts = 0;
 		for (;;) {
@@ -180,6 +182,7 @@ public class PollingInputStream extends FilterInputStream {
 	 * @throws IOException
 	 *             if an i/o error occurs
 	 */
+	@Override
 	public int read(byte[] buffer, int off, int len) throws IOException {
 		int attempts = 0;
 		for (;;) {
@@ -210,6 +213,7 @@ public class PollingInputStream extends FilterInputStream {
 	 * @throws IOException
 	 *             if an i/o error occurs
 	 */
+	@Override
 	public long skip(long count) throws IOException {
 		int attempts = 0;
 		for (;;) {

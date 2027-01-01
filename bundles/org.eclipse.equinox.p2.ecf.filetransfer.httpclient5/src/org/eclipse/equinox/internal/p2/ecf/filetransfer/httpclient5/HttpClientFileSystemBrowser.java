@@ -69,7 +69,6 @@ import org.eclipse.osgi.util.NLS;
 /**
  *
  */
-@SuppressWarnings("restriction")
 public class HttpClientFileSystemBrowser extends AbstractFileSystemBrowser {
 
 	private static final String CONTENT_LENGTH_HEADER = "Content-Length"; //$NON-NLS-1$
@@ -216,6 +215,7 @@ public class HttpClientFileSystemBrowser extends AbstractFileSystemBrowser {
 	 * @see org.eclipse.equinox.internal.p2.ecf.filetransfer.provider.browse.AbstractFileSystemBrowser#runRequest()
 	 */
 	@Override
+	@SuppressWarnings("deprecation")
 	protected void runRequest() throws Exception {
 		Trace.entering(Activator.PLUGIN_ID, DebugOptions.METHODS_ENTERING, this.getClass(), "runRequest"); //$NON-NLS-1$
 
@@ -293,8 +293,8 @@ public class HttpClientFileSystemBrowser extends AbstractFileSystemBrowser {
 		}
 	}
 
-	private INTLMProxyHandler getNTLMProxyHandler(HttpContext httpContext) {
-		Object value = httpContext.getAttribute(ECFHttpClientFactory.NTLM_PROXY_HANDLER_ATTR);
+	private INTLMProxyHandler getNTLMProxyHandler(HttpContext context) {
+		Object value = context.getAttribute(ECFHttpClientFactory.NTLM_PROXY_HANDLER_ATTR);
 		if (value instanceof INTLMProxyHandler) {
 			return (INTLMProxyHandler) value;
 		}
@@ -309,7 +309,7 @@ public class HttpClientFileSystemBrowser extends AbstractFileSystemBrowser {
 		long lastModified = 0;
 		if (lastModifiedString != null) {
 			try {
-				lastModified = DateUtils.parseDate(lastModifiedString).getTime();
+				lastModified = DateUtils.parseStandardDate(lastModifiedString).toEpochMilli();
 			} catch (Exception e) {
 				throw new IOException(Messages.HttpClientRetrieveFileTransfer_EXCEPITION_INVALID_LAST_MODIFIED_FROM_SERVER);
 			}

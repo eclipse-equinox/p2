@@ -17,6 +17,8 @@ Export-Package: org.eclipse.equinox.internal.p2.core;x-friends:="org.eclipse.equ
    org.eclipse.equinox.p2.director.app,
    org.eclipse.equinox.p2.directorywatcher,
    org.eclipse.equinox.p2.download,
+   org.eclipse.equinox.p2.ecf.filetransfer,
+   org.eclipse.equinox.p2.ecf.filetransfer.httpclient5,
    org.eclipse.equinox.p2.engine,
    org.eclipse.equinox.p2.extensionlocation,
    org.eclipse.equinox.p2.garbagecollector,

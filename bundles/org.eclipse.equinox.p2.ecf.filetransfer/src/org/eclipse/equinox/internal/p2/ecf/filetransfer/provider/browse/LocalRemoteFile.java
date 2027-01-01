@@ -44,34 +44,42 @@ public class LocalRemoteFile implements IRemoteFile {
 
 			IRemoteFileAttributes attributes = new LocalRemoteFileAttributes(LocalRemoteFile.this.file);
 
+			@Override
 			public IRemoteFileAttributes getAttributes() {
 				return attributes;
 			}
 
+			@Override
 			public long getLastModified() {
 				return LocalRemoteFile.this.file.lastModified();
 			}
 
+			@Override
 			public long getLength() {
 				return LocalRemoteFile.this.file.length();
 			}
 
+			@Override
 			public String getName() {
 				return LocalRemoteFile.this.file.getName();
 			}
 
+			@Override
 			public boolean isDirectory() {
 				return LocalRemoteFile.this.file.isDirectory();
 			}
 
+			@Override
 			public void setAttributes(IRemoteFileAttributes attributes) {
 				// can't set attributes
 			}
 
+			@Override
 			public void setLastModified(long time) {
 				// can't set post hoc
 			}
 
+			@Override
 			public void setName(String name) {
 				// Can't modify post hoc
 			}
@@ -81,9 +89,10 @@ public class LocalRemoteFile implements IRemoteFile {
 	/* (non-Javadoc)
 	 * @see org.eclipse.equinox.internal.p2.ecf.filetransfer.IRemoteFile#getID()
 	 */
+	@Override
 	public IFileID getID() {
 		try {
-			return FileIDFactory.getDefault().createFileID(IDFactory.getDefault().getNamespaceByName(FileTransferNamespace.PROTOCOL), file.toURL());
+			return FileIDFactory.getDefault().createFileID(IDFactory.getDefault().getNamespaceByName(FileTransferNamespace.PROTOCOL), file.toURI().toURL());
 		} catch (Exception e) {
 			// Should never happen
 			return null;
@@ -93,6 +102,7 @@ public class LocalRemoteFile implements IRemoteFile {
 	/* (non-Javadoc)
 	 * @see org.eclipse.equinox.internal.p2.ecf.filetransfer.IRemoteFile#getInfo()
 	 */
+	@Override
 	public IRemoteFileInfo getInfo() {
 		return info;
 	}
@@ -100,13 +110,15 @@ public class LocalRemoteFile implements IRemoteFile {
 	/* (non-Javadoc)
 	 * @see org.eclipse.core.runtime.IAdaptable#getAdapter(java.lang.Class)
 	 */
+	@Override
 	public <T> T getAdapter(Class<T> adapter) {
 		IAdapterManager adapterManager = Activator.getDefault().getAdapterManager();
 		if (adapterManager == null)
 			return null;
-		return (T) adapterManager.loadAdapter(this, adapter.getName());
+		return adapter.cast(adapterManager.loadAdapter(this, adapter.getName()));
 	}
 
+	@Override
 	public String toString() {
 		StringBuilder buf = new StringBuilder("LocalRemoteFile["); //$NON-NLS-1$
 		buf.append("id=").append(getID()).append(";"); //$NON-NLS-1$//$NON-NLS-2$

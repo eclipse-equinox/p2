@@ -68,6 +68,7 @@ public class FileTransferJob extends Job {
 	/* (non-Javadoc)
 	 * @see org.eclipse.core.runtime.jobs.Job#run(org.eclipse.core.runtime.IProgressMonitor)
 	 */
+	@Override
 	protected final IStatus run(IProgressMonitor mntr) {
 		if (this.fileTransferRunnable == null)
 			return new Status(IStatus.ERROR, org.eclipse.equinox.internal.p2.ecf.filetransfer.internal.Activator.PLUGIN_ID, IStatus.ERROR, "Runnable cannot be null", null); //$NON-NLS-1$
@@ -79,6 +80,7 @@ public class FileTransferJob extends Job {
 	/* (non-Javadoc)
 	 * @see org.eclipse.core.runtime.jobs.Job#canceling()
 	 */
+	@Override
 	protected void canceling() {
 		fileTransfer.cancel();
 	}

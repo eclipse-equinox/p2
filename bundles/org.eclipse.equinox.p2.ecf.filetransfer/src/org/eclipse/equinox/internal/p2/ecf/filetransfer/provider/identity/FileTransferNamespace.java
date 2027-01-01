@@ -56,6 +56,7 @@ public class FileTransferNamespace extends Namespace {
 	 * 
 	 * @see org.eclipse.equinox.internal.p2.ecf.filetransfer.core.identity.Namespace#createInstance(java.lang.Object[])
 	 */
+	@Override
 	public ID createInstance(Object[] args) throws IDCreateException {
 		try {
 			String init = getInitFromExternalForm(args);
@@ -78,11 +79,12 @@ public class FileTransferNamespace extends Namespace {
 	 * 
 	 * @see org.eclipse.equinox.internal.p2.ecf.filetransfer.core.identity.Namespace#getSupportedSchemes()
 	 */
+	@Override
 	public String[] getSupportedSchemes() {
-		Set result = new HashSet();
+		Set<String> result = new HashSet<>();
 		String[] platformSchemes = Activator.getDefault().getPlatformSupportedSchemes();
 		result.addAll(Arrays.asList(platformSchemes));
-		return (String[]) result.toArray(new String[] {});
+		return result.toArray(new String[] {});
 	}
 
 	/*
@@ -90,6 +92,7 @@ public class FileTransferNamespace extends Namespace {
 	 * 
 	 * @see org.eclipse.equinox.internal.p2.ecf.filetransfer.core.identity.Namespace#getScheme()
 	 */
+	@Override
 	public String getScheme() {
 		return PROTOCOL;
 	}
@@ -99,8 +102,9 @@ public class FileTransferNamespace extends Namespace {
 	 * 
 	 * @see org.eclipse.equinox.internal.p2.ecf.filetransfer.core.identity.Namespace#getSupportedParameterTypesForCreateInstance()
 	 */
-	public Class[][] getSupportedParameterTypes() {
-		return new Class[][] {{URL.class}, {String.class}, {URI.class}};
+	@Override
+	public Class<?>[][] getSupportedParameterTypes() {
+		return new Class<?>[][] {{URL.class}, {String.class}, {URI.class}};
 	}
 
 }

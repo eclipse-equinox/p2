@@ -30,7 +30,7 @@ import org.eclipse.equinox.internal.p2.ecf.filetransfer.internal.DebugOptions;
 import org.eclipse.equinox.internal.p2.ecf.filetransfer.httpclient5.HttpClientRetrieveFileTransfer;
 import org.osgi.framework.FrameworkUtil;
 
-@SuppressWarnings("restriction")
+@SuppressWarnings("deprecation") // NTLM support requires the deprecated NTCredentials
 public class HttpClientProxyCredentialProvider extends BasicCredentialsProvider {
 	private static final String COMPUTERNAME_ENV = "COMPUTERNAME"; //$NON-NLS-1$
 	private static final String HOSTNAME_ENV = "HOSTNAME"; //$NON-NLS-1$

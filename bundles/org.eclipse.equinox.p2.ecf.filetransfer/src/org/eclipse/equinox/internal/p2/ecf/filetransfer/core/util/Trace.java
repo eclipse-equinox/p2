@@ -24,19 +24,19 @@ import org.eclipse.osgi.service.debug.DebugOptions;
 public class Trace {
 
 	private static final boolean TRACEALL = Boolean
-			.getBoolean(System.getProperty("org.eclipse.ecf.core.util.traceAll", "false"));
+			.getBoolean(System.getProperty("org.eclipse.ecf.core.util.traceAll", "false")); //$NON-NLS-1$ //$NON-NLS-2$
 
-	private static final List<String> TRACE_BUNDLES = new ArrayList<String>();
+	private static final List<String> TRACE_BUNDLES = new ArrayList<>();
 
 	static {
 		if (!TRACEALL) {
-			String tracePlugins = System.getProperty("org.eclipse.ecf.core.util.traceBundles");
+			String tracePlugins = System.getProperty("org.eclipse.ecf.core.util.traceBundles"); //$NON-NLS-1$
 			if (tracePlugins != null)
 				try {
-					String[] plugins = tracePlugins.split(",");
+					String[] plugins = tracePlugins.split(","); //$NON-NLS-1$
 					TRACE_BUNDLES.addAll(Arrays.asList(plugins));
 				} catch (Exception e) {
-					System.err.println("Unexpected exception in Trace class static initializer");
+					System.err.println("Unexpected exception in Trace class static initializer"); //$NON-NLS-1$
 					e.printStackTrace(System.err);
 				}
 		}
@@ -142,7 +142,7 @@ public class Trace {
 	/**
 	 * The cached debug options (for optimization).
 	 */
-	private static final Map<String, Boolean> cachedOptions = new HashMap<String, Boolean>();
+	private static final Map<String, Boolean> cachedOptions = new HashMap<>();
 
 	/**
 	 * Retrieves a Boolean value indicating whether tracing is enabled for the
